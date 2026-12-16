@@ -1,69 +1,127 @@
-import Image from "next/image";
+import Link from "next/link";
+import { TOURNAMENTS, type TournamentStatus } from "./data/mock";
 
-export default function Home() {
+function statusBadge(status: TournamentStatus): string {
+  switch (status) {
+    case "Триває":
+      return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+    case "Реєстрація":
+      return "bg-sky-500/15 text-sky-300 border-sky-500/30";
+    case "Завершено":
+      return "bg-slate-700/40 text-slate-300 border-slate-600/40";
+  }
+}
+
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="space-y-8">
+      <section className="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/40 p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              Supabase Realtime · Оновлення сітки в реальному часі (Ф6)
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Кіберспортивні турніри коледжу
+            </h1>
+            <p className="text-sm leading-6 text-slate-300 sm:text-base">
+              Обирайте відкритий турнір, реєструйте студентську команду та стежте
+              за ходом матчів і турнірною сіткою з будь-якого пристрою.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/tournaments/new"
+              className="rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition-colors"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              + Створити турнір
+            </Link>
+            <Link
+              href="/teams/my"
+              className="rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-sm font-semibold text-slate-100 hover:bg-slate-800 transition-colors"
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              Моя команда
+            </Link>
+            <Link
+              href="/moderation"
+              className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm font-semibold text-amber-200 hover:bg-amber-500/20 transition-colors"
+            >
+              Панель модерації (1 нова)
+            </Link>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xl font-semibold text-white">
+            Актуальні та завершені турніри (Ф1, Ф6)
+          </h2>
+          <span className="text-xs text-slate-400">
+            Усього турнірів у демонстраційному списку: {TOURNAMENTS.length}
+          </span>
         </div>
-      </main>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          {TOURNAMENTS.map((tournament) => (
+            <article
+              key={tournament.id}
+              className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900/80 p-5 hover:border-slate-700 transition-colors"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-md bg-slate-800 px-2.5 py-1 text-xs font-mono font-semibold text-indigo-300">
+                    {tournament.game}
+                  </span>
+                  <span
+                    className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusBadge(
+                      tournament.status
+                    )}`}
+                  >
+                    {tournament.status}
+                  </span>
+                </div>
+
+                <h3 className="text-lg font-semibold text-white">
+                  {tournament.name}
+                </h3>
+
+                <dl className="space-y-1.5 text-xs text-slate-400">
+                  <div className="flex justify-between">
+                    <dt>Формат:</dt>
+                    <dd className="text-slate-200">{tournament.format}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt>Підтверджено команд:</dt>
+                    <dd className="font-mono text-slate-200">
+                      {tournament.confirmedTeams} / {tournament.maxTeams}
+                    </dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt>Дата початку:</dt>
+                    <dd className="text-slate-200">{tournament.startDate}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt>Організатор:</dt>
+                    <dd className="text-slate-200">{tournament.organizer}</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div className="mt-5 pt-4 border-t border-slate-800">
+                <Link
+                  href={`/tournaments/${tournament.id}`}
+                  className="inline-flex w-full items-center justify-center rounded-xl bg-slate-800 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-500 hover:text-slate-950 transition-colors"
+                >
+                  Відкрити сітку та заявки →
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
