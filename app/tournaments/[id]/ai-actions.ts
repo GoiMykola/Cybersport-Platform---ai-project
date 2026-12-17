@@ -11,6 +11,7 @@ import {
   modelConfigured,
 } from "@/lib/ai/model";
 import {
+  NOTE_MAX,
   RECAP_SCHEMA,
   SYSTEM_PROMPT,
   buildUserMessage,
@@ -54,6 +55,15 @@ export async function generateRecapAction(
       status: 400,
       message: "Перевірте поля форми.",
       fieldErrors: { note: "Введіть коротку нотатку про перебіг турніру." },
+    };
+  }
+  if (note.length > NOTE_MAX) {
+    return {
+      status: 400,
+      message: "Перевірте поля форми.",
+      fieldErrors: {
+        note: `Нотатка має бути не довшою за ${NOTE_MAX} символів.`,
+      },
     };
   }
 
