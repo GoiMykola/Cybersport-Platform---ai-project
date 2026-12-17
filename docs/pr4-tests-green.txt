@@ -1,0 +1,18 @@
+npm notice run aidevcourse@0.1.0 test
+npm notice run vitest run
+
+ RUN  v3.2.7 C:/Users/Goi Mykola/Downloads/Gooner РПЗШІ Potushnovibecoding/Cybersport Platfrom-AI Project
+
+ ✓ tests/smoke.test.ts (1 test) 2ms
+ ✓ tests/tournaments.test.ts (5 tests) 3ms
+ ✓ tests/db-tournaments.test.ts (5 tests) 2588ms
+   ✓ операції з даними в базі (tournaments і зв'язок M:N) > створений запис читається назад: створений турнір знаходиться за id  738ms
+   ✓ операції з даними в базі (tournaments і зв'язок M:N) > видалений запис не знаходиться: після видалення турніру getTournament повертає null  703ms
+   ✓ операції з даними в базі (tournaments і зв'язок M:N) > оновлення змінює запис: updateTournament змінює статус турніру на «Триває»  368ms
+   ✓ операції з даними в базі (tournaments і зв'язок M:N) > зв'язок «багато до багатьох» створюється і читається: заявка команди зберігається в tournament_applications  653ms
+
+ Test Files  3 passed (3)
+      Tests  11 passed (11)
+   Start at  18:17:20
+   Duration  2.98s (transform 93ms, setup 0ms, collect 222ms, tests 2.59s, environment 0ms, prepare 261ms)
+
