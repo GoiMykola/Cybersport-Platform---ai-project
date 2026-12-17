@@ -4,6 +4,7 @@ import { LiveRefresh } from "@/components/live-refresh";
 import { getTournament, listApplications } from "@/lib/data/tournaments";
 import { listMatchesByTournament, type MatchStatus } from "@/lib/data/matches";
 import { deleteTournamentAction, updateApplicationAction } from "./actions";
+import { generateRecapAction } from "./ai-actions";
 
 function matchBadge(status: MatchStatus): string {
   switch (status) {
@@ -246,6 +247,58 @@ export default async function TournamentDetailPage({
             </div>
           </div>
         )}
+      </section>
+
+      <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-xs font-mono uppercase tracking-wider text-indigo-300">
+              Ф8 · Вимога В5 · Мовна модель
+            </p>
+            <h2 className="text-xl font-semibold text-white">
+              ШІ-підсумок турніру
+            </h2>
+          </div>
+          <span className="text-xs text-slate-400">
+            Зберігається у записі турніру (ai_recap)
+          </span>
+        </div>
+
+        {tournament.aiRecap ? (
+          <div className="rounded-xl border border-emerald-500/30 bg-slate-950 p-4 text-sm text-slate-200 whitespace-pre-line">
+            {tournament.aiRecap}
+          </div>
+        ) : (
+          <p className="text-xs text-slate-400">
+            Підсумок ще не згенеровано. Введіть коротку нотатку про перебіг
+            турніру, щоб модель сформувала структурований огляд.
+          </p>
+        )}
+
+        <ActionForm action={generateRecapAction} className="space-y-3">
+          <input type="hidden" name="tournament_id" value={tournament.id} />
+          <label
+            htmlFor="recap-note"
+            className="block text-xs font-medium text-slate-300"
+          >
+            Нотатка організатора (до 1000 символів)
+          </label>
+          <textarea
+            id="recap-note"
+            name="note"
+            rows={3}
+            required
+            maxLength={1000}
+            placeholder="Наприклад: Команда Cyber Wolves 1П виграла півфінал 2:1 у напруженій боротьбі, попереду фінал."
+            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200 focus:border-emerald-500 focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="rounded-xl bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400 transition-colors"
+          >
+            Згенерувати ШІ-підсумок
+          </button>
+        </ActionForm>
       </section>
 
       <section className="space-y-4">

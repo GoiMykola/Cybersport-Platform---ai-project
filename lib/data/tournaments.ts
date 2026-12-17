@@ -11,6 +11,7 @@ export type Tournament = {
   startDate: string;
   status: TournamentStatus;
   organizer: string;
+  aiRecap?: string | null;
 };
 
 export type TournamentApplication = {
@@ -36,6 +37,7 @@ export {
   getTournament,
   createTournament,
   updateTournament,
+  saveTournamentRecap,
   deleteTournament,
   listApplications,
   applyTeamToTournament,

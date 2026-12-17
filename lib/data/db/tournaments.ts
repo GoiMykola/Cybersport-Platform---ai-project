@@ -21,6 +21,7 @@ type TournamentRow = {
   start_date: string;
   status: string;
   organizer_name: string;
+  ai_recap?: string | null;
 };
 
 type ApplicationJoinRow = {
@@ -54,15 +55,17 @@ function toTournament(row: TournamentRow): Tournament {
     startDate: row.start_date,
     status: row.status as TournamentStatus,
     organizer: row.organizer_name,
+    aiRecap: row.ai_recap ?? null,
   };
 }
+
+const TOURNAMENT_COLS =
+  "id, name, game, format, max_teams, confirmed_teams, start_date, status, organizer_name, ai_recap";
 
 export async function listTournaments(): Promise<Tournament[]> {
   const { data, error } = await db()
     .from("tournaments")
-    .select(
-      "id, name, game, format, max_teams, confirmed_teams, start_date, status, organizer_name"
-    );
+    .select(TOURNAMENT_COLS);
   if (error) throw new Error(error.message);
   return ((data ?? []) as TournamentRow[]).map(toTournament);
 }
@@ -70,9 +73,7 @@ export async function listTournaments(): Promise<Tournament[]> {
 export async function getTournament(id: string): Promise<Tournament | null> {
   const { data, error } = await db()
     .from("tournaments")
-    .select(
-      "id, name, game, format, max_teams, confirmed_teams, start_date, status, organizer_name"
-    )
+    .select(TOURNAMENT_COLS)
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(error.message);
@@ -117,6 +118,20 @@ export async function updateTournament(
     .select(
       "id, name, game, format, max_teams, confirmed_teams, start_date, status, organizer_name"
     )
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return data ? toTournament(data as TournamentRow) : null;
+}
+
+export async function saveTournamentRecap(
+  id: string,
+  aiRecap: string
+): Promise<Tournament | null> {
+  const { data, error } = await db()
+    .from("tournaments")
+    .update({ ai_recap: aiRecap })
+    .eq("id", id)
+    .select(TOURNAMENT_COLS)
     .maybeSingle();
   if (error) throw new Error(error.message);
   return data ? toTournament(data as TournamentRow) : null;
