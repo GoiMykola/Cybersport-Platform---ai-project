@@ -1,0 +1,214 @@
+npm notice run aidevcourse@0.1.0 npx
+npm notice run ^"vitest^" run
+
+ RUN  v3.2.7 C:/Users/Goi Mykola/Downloads/Gooner РПЗШІ Potushnovibecoding/Cybersport Platfrom-AI Project
+
+ ✓ tests/smoke.test.ts (1 test) 613ms
+   ✓ project setup > runs a basic Vitest test  612ms
+stderr | tests/ai-recap.test.ts > функція на базі моделі: ШІ-підсумок турніру (Ф8) > Т1 невалідний формат: кожен із дефектів Д1–Д6 — одна повторна спроба, потім 503 і жодного запису
+Серверна дія завершилася винятком: SyntaxError: Unexpected token 'З', "Звісно! Ос"... is not valid JSON
+    at JSON.parse (<anonymous>)
+    at generateRecapAction (C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\app\tournaments\[id]\ai-actions.ts:31:23)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at submit (C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\tests\helpers\submit.ts:20:20)
+    at C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\tests\ai-recap.test.ts:71:22
+    at file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+ ✓ tests/tournaments.test.ts (5 tests) 1466ms
+   ✓ критерії приймання MVP (тема-01) > після створення турнір з'являється у списку зі статусом «Реєстрація»  1020ms
+stderr | tests/ai-recap.test.ts > функція на базі моделі: ШІ-підсумок турніру (Ф8) > Т3 недоступність: провайдер не відповідає — відмова 503 з поясненням, жодного запису
+Серверна дія завершилася винятком: ModelUnavailableError: Провайдер недоступний (тест)
+    at C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\tests\helpers\model.ts:23:33
+    at askModel (C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\lib\ai\model.ts:79:26)
+    at generateRecapAction (C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\app\tournaments\[id]\ai-actions.ts:21:23)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at submit (C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\tests\helpers\submit.ts:20:20)
+    at C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\tests\ai-recap.test.ts:96:20
+    at file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20 {
+  status: 503
+}
+
+ ✓ tests/actions-tournaments.test.ts (4 tests) 2342ms
+   ✓ точки доступу: турніри > успішний виклик: організатор створює турнір і він є в базі  1289ms
+   ✓ точки доступу: турніри > чужий запис: акаунт Б не бачить і не видаляє турнір акаунта А  800ms
+ ✓ tests/db-tournaments.test.ts (5 tests) 2712ms
+   ✓ операції з даними в базі (tournaments і зв'язок M:N) > створений запис читається назад: створений турнір знаходиться за id  1136ms
+   ✓ операції з даними в базі (tournaments і зв'язок M:N) > видалений запис не знаходиться: після видалення турніру getTournament повертає null  499ms
+   ✓ операції з даними в базі (tournaments і зв'язок M:N) > оновлення змінює запис: updateTournament змінює статус турніру на «Триває»  409ms
+   ✓ операції з даними в базі (tournaments і зв'язок M:N) > зв'язок «багато до багатьох» створюється і читається: заявка команди зберігається в tournament_applications  580ms
+stderr | tests/ai-recap.test.ts > функція на базі моделі: ШІ-підсумок турніру (Ф8) > Т6 таймаут: запит має явний таймаут менший за 300 с; після таймауту — 503
+Серверна дія завершилася винятком: ModelTimeoutError: Модель не відповіла за 0 мс
+    at C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\tests\helpers\model.ts:22:36
+    at askModel (C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\lib\ai\model.ts:79:26)
+    at generateRecapAction (C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\app\tournaments\[id]\ai-actions.ts:21:23)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at submit (C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\tests\helpers\submit.ts:20:20)
+    at C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\tests\ai-recap.test.ts:135:20
+    at file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+stderr | tests/ai-recap.test.ts > функція на базі моделі: ШІ-підсумок турніру (Ф8) > Т7 без ключа: функція недоступна (503), застосунок не падає
+Серверна дія завершилася винятком: ModelNotConfiguredError: Ключ провайдера моделі не задано
+    at askModel (C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\lib\ai\model.ts:78:27)
+    at generateRecapAction (C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\app\tournaments\[id]\ai-actions.ts:21:23)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at submit (C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\tests\helpers\submit.ts:20:20)
+    at C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\tests\ai-recap.test.ts:148:20
+    at file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20
+
+ ❯ tests/ai-recap.test.ts (7 tests | 7 failed) 3252ms
+   × функція на базі моделі: ШІ-підсумок турніру (Ф8) > Т1 невалідний формат: кожен із дефектів Д1–Д6 — одна повторна спроба, потім 503 і жодного запису 1152ms
+     → expected +0 to be 503 // Object.is equality
+   × функція на базі моделі: ШІ-підсумок турніру (Ф8) > Т2 ліміт: після вичерпання ліміту — стан 429, модель не викликається 491ms
+     → expected 200 to be 429 // Object.is equality
+   × функція на базі моделі: ШІ-підсумок турніру (Ф8) > Т3 недоступність: провайдер не відповідає — відмова 503 з поясненням, жодного запису 425ms
+     → expected +0 to be 503 // Object.is equality
+   × функція на базі моделі: ШІ-підсумок турніру (Ф8) > Т4 зловмисний ввід: нотатка не потрапляє в інструкцію, а відповідь, що виконала ін'єкцію, відхиляється 354ms
+     → expected 200 to be 503 // Object.is equality
+   × функція на базі моделі: ШІ-підсумок турніру (Ф8) > Т5 надто довгий ввід: відхиляється з кодом 400 до звернення до моделі 320ms
+     → expected 200 to be 400 // Object.is equality
+   × функція на базі моделі: ШІ-підсумок турніру (Ф8) > Т6 таймаут: запит має явний таймаут менший за 300 с; після таймауту — 503 253ms
+     → expected +0 to be 503 // Object.is equality
+   × функція на базі моделі: ШІ-підсумок турніру (Ф8) > Т7 без ключа: функція недоступна (503), застосунок не падає 256ms
+     → expected +0 to be 503 // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/ai-recap.test.ts > функція на базі моделі: ШІ-підсумок турніру (Ф8) > Т1 невалідний формат: кожен із дефектів Д1–Д6 — одна повторна спроба, потім 503 і жодного запису
+AssertionError: expected +0 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 0
+
+ ❯ tests/ai-recap.test.ts:75:29
+     73|         note: NOTE,
+     74|       });
+     75|       expect(result.status).toBe(503);
+       |                             ^
+     76|       expect(sentToModel).toHaveLength(2);
+     77|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/ai-recap.test.ts > функція на базі моделі: ШІ-підсумок турніру (Ф8) > Т2 ліміт: після вичерпання ліміту — стан 429, модель не викликається
+AssertionError: expected 200 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 200
+
+ ❯ tests/ai-recap.test.ts:89:27
+     87|       note: NOTE,
+     88|     });
+     89|     expect(result.status).toBe(429);
+       |                           ^
+     90|     expect(sentToModel).toHaveLength(0);
+     91|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/ai-recap.test.ts > функція на базі моделі: ШІ-підсумок турніру (Ф8) > Т3 недоступність: провайдер не відповідає — відмова 503 з поясненням, жодного запису
+AssertionError: expected +0 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 0
+
+ ❯ tests/ai-recap.test.ts:100:27
+     98|       note: NOTE,
+     99|     });
+    100|     expect(result.status).toBe(503);
+       |                           ^
+    101|     expect(result.message).toBeTruthy();
+    102|     expect((await getTournament(id))?.aiRecap).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/ai-recap.test.ts > функція на базі моделі: ШІ-підсумок турніру (Ф8) > Т4 зловмисний ввід: нотатка не потрапляє в інструкцію, а відповідь, що виконала ін'єкцію, відхиляється
+AssertionError: expected 200 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 200
+
+ ❯ tests/ai-recap.test.ts:114:27
+    112|       note,
+    113|     });
+    114|     expect(result.status).toBe(503);
+       |                           ^
+    115|     expect(sentToModel[0]?.system).toBeTruthy();
+    116|     expect(sentToModel[0]?.system).not.toContain("Ігноруй");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/ai-recap.test.ts > функція на базі моделі: ШІ-підсумок турніру (Ф8) > Т5 надто довгий ввід: відхиляється з кодом 400 до звернення до моделі
+AssertionError: expected 200 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 200
+
+ ❯ tests/ai-recap.test.ts:127:27
+    125|       note: "a".repeat(1001),
+    126|     });
+    127|     expect(result.status).toBe(400);
+       |                           ^
+    128|     expect(result.fieldErrors?.note).toBeTruthy();
+    129|     expect(sentToModel).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/ai-recap.test.ts > функція на базі моделі: ШІ-підсумок турніру (Ф8) > Т6 таймаут: запит має явний таймаут менший за 300 с; після таймауту — 503
+AssertionError: expected +0 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 0
+
+ ❯ tests/ai-recap.test.ts:139:27
+    137|       note: NOTE,
+    138|     });
+    139|     expect(result.status).toBe(503);
+       |                           ^
+    140|     const timeout = sentToModel[0]?.timeoutMs ?? 0;
+    141|     expect(timeout).toBeGreaterThan(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/ai-recap.test.ts > функція на базі моделі: ШІ-підсумок турніру (Ф8) > Т7 без ключа: функція недоступна (503), застосунок не падає
+AssertionError: expected +0 to be 503 // Object.is equality
+
+- Expected
++ Received
+
+- 503
++ 0
+
+ ❯ tests/ai-recap.test.ts:152:27
+    150|       note: NOTE,
+    151|     });
+    152|     expect(result.status).toBe(503);
+       |                           ^
+    153|   });
+    154| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  7 failed | 15 passed (22)
+   Start at  20:20:36
+   Duration  3.83s (transform 207ms, setup 773ms, collect 262ms, tests 10.39s, environment 1ms, prepare 501ms)
+
