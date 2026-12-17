@@ -1,0 +1,105 @@
+npm notice run aidevcourse@0.1.0 test
+npm notice run vitest run
+
+ RUN  v3.2.7 C:/Users/Goi Mykola/Downloads/Gooner РПЗШІ Potushnovibecoding/Cybersport Platfrom-AI Project
+
+ ✓ tests/smoke.test.ts (1 test) 2ms
+ ❯ tests/db-tournaments.test.ts (5 tests | 5 failed) 12ms
+   × операції з даними в базі (tournaments і зв'язок M:N) > створений запис читається назад: створений турнір знаходиться за id 6ms
+     → expected null not to be null
+   × операції з даними в базі (tournaments і зв'язок M:N) > видалений запис не знаходиться: після видалення турніру getTournament повертає null 0ms
+     → expected null not to be null
+   × операції з даними в базі (tournaments і зв'язок M:N) > обов'язкове поле не приймає порожнє значення: турнір із порожньою назвою відхиляється 3ms
+     → promise resolved "{ id: '', name: '   ', …(7) }" instead of rejecting
+   × операції з даними в базі (tournaments і зв'язок M:N) > оновлення змінює запис: updateTournament змінює статус турніру на «Триває» 0ms
+     → expected null not to be null
+   × операції з даними в базі (tournaments і зв'язок M:N) > зв'язок «багато до багатьох» створюється і читається: заявка команди зберігається в tournament_applications 0ms
+     → expected undefined to be defined
+ ✓ tests/tournaments.test.ts (5 tests) 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/db-tournaments.test.ts > операції з даними в базі (tournaments і зв'язок M:N) > створений запис читається назад: створений турнір знаходиться за id
+AssertionError: expected null not to be null
+ ❯ tests/db-tournaments.test.ts:24:25
+     22|     try {
+     23|       const found = await getTournament(created.id);
+     24|       expect(found).not.toBeNull();
+       |                         ^
+     25|       expect(found?.name).toBe(uniqueName);
+     26|       expect(found?.status).toBe("Реєстрація");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/db-tournaments.test.ts > операції з даними в базі (tournaments і зв'язок M:N) > видалений запис не знаходиться: після видалення турніру getTournament повертає null
+AssertionError: expected null not to be null
+ ❯ tests/db-tournaments.test.ts:40:49
+     38|     });
+     39| 
+     40|     expect(await getTournament(created.id)).not.toBeNull();
+       |                                                 ^
+     41|     await deleteTournament(created.id);
+     42|     expect(await getTournament(created.id)).toBeNull();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/db-tournaments.test.ts > операції з даними в базі (tournaments і зв'язок M:N) > обов'язкове поле не приймає порожнє значення: турнір із порожньою назвою відхиляється
+AssertionError: promise resolved "{ id: '', name: '   ', …(7) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "confirmedTeams": 0,
++   "format": "Single Elimination",
++   "game": "CS2",
++   "id": "",
++   "maxTeams": 4,
++   "name": "   ",
++   "organizer": "Організатор",
++   "startDate": "27.10.2026",
++   "status": "Реєстрація",
+  }
+
+ ❯ tests/db-tournaments.test.ts:53:5
+     51|         startDate: "27.10.2026",
+     52|       })
+     53|     ).rejects.toThrow();
+       |     ^
+     54|   });
+     55| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/db-tournaments.test.ts > операції з даними в базі (tournaments і зв'язок M:N) > оновлення змінює запис: updateTournament змінює статус турніру на «Триває»
+AssertionError: expected null not to be null
+ ❯ tests/db-tournaments.test.ts:66:27
+     64|     try {
+     65|       const updated = await updateTournament(created.id, { status: "Тр…
+     66|       expect(updated).not.toBeNull();
+       |                           ^
+     67|       expect(updated?.status).toBe("Триває");
+     68| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/db-tournaments.test.ts > операції з даними в базі (tournaments і зв'язок M:N) > зв'язок «багато до багатьох» створюється і читається: заявка команди зберігається в tournament_applications
+AssertionError: expected undefined to be defined
+ ❯ tests/db-tournaments.test.ts:95:24
+     93|       const apps = await listApplications(tournament.id);
+     94|       const foundApp = apps.find((a) => a.teamName === team.name);
+     95|       expect(foundApp).toBeDefined();
+       |                        ^
+     96|       expect(foundApp?.teamTag).toBe("TST1");
+     97|       expect(foundApp?.status).toBe("Очікує");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  5 failed | 6 passed (11)
+   Start at  18:16:06
+   Duration  464ms (transform 105ms, setup 0ms, collect 192ms, tests 16ms, environment 0ms, prepare 279ms)
+
