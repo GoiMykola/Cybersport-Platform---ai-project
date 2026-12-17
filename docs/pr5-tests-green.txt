@@ -1,0 +1,23 @@
+npm notice run aidevcourse@0.1.0 npx
+npm notice run ^"vitest^" run
+
+ RUN  v3.2.7 C:/Users/Goi Mykola/Downloads/Gooner РПЗШІ Potushnovibecoding/Cybersport Platfrom-AI Project
+
+ ✓ tests/smoke.test.ts (1 test) 415ms
+   ✓ project setup > runs a basic Vitest test  414ms
+ ✓ tests/tournaments.test.ts (5 tests) 403ms
+   ✓ критерії приймання MVP (тема-01) > після створення турнір з'являється у списку зі статусом «Реєстрація»  400ms
+ ✓ tests/actions-tournaments.test.ts (4 tests) 2267ms
+   ✓ точки доступу: турніри > успішний виклик: організатор створює турнір і він є в базі  969ms
+   ✓ точки доступу: турніри > чужий запис: акаунт Б не бачить і не видаляє турнір акаунта А  985ms
+ ✓ tests/db-tournaments.test.ts (5 tests) 2490ms
+   ✓ операції з даними в базі (tournaments і зв'язок M:N) > створений запис читається назад: створений турнір знаходиться за id  758ms
+   ✓ операції з даними в базі (tournaments і зв'язок M:N) > видалений запис не знаходиться: після видалення турніру getTournament повертає null  519ms
+   ✓ операції з даними в базі (tournaments і зв'язок M:N) > оновлення змінює запис: updateTournament змінює статус турніру на «Триває»  414ms
+   ✓ операції з даними в базі (tournaments і зв'язок M:N) > зв'язок «багато до багатьох» створюється і читається: заявка команди зберігається в tournament_applications  680ms
+
+ Test Files  4 passed (4)
+      Tests  15 passed (15)
+   Start at  18:58:43
+   Duration  3.03s (transform 162ms, setup 515ms, collect 221ms, tests 5.57s, environment 0ms, prepare 377ms)
+
