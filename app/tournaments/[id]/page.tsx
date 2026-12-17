@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
+import { LiveRefresh } from "@/components/live-refresh";
 import { getTournament, listApplications } from "@/lib/data/tournaments";
 import { listMatchesByTournament, type MatchStatus } from "@/lib/data/matches";
 import { deleteTournamentAction, updateApplicationAction } from "./actions";
@@ -61,6 +62,8 @@ export default async function TournamentDetailPage({
 
   return (
     <div className="space-y-8">
+      <LiveRefresh table="matches" />
+      <LiveRefresh table="tournaments" />
       <div className="flex flex-wrap items-start justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900/80 p-6">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">

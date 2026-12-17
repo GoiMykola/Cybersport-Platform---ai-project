@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LiveRefresh } from "@/components/live-refresh";
 import { listTournaments, type TournamentStatus } from "@/lib/data/tournaments";
 import { listReports } from "@/lib/data/reports";
 
@@ -22,6 +23,7 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-8">
+      <LiveRefresh table="tournaments" />
       <section className="rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/40 p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-2 max-w-2xl">

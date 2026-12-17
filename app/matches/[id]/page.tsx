@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
+import { LiveRefresh } from "@/components/live-refresh";
 import { getMatch } from "@/lib/data/matches";
 import {
   approveScoreAction,
@@ -38,6 +39,7 @@ export default async function MatchDetailPage({
 
   return (
     <div className="space-y-6">
+      <LiveRefresh table="matches" />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <p className="text-xs font-mono text-emerald-400">
