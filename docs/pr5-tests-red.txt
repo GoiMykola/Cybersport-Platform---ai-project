@@ -1,0 +1,160 @@
+npm notice run aidevcourse@0.1.0 test
+npm notice run vitest run
+
+ RUN  v3.2.7 C:/Users/Goi Mykola/Downloads/Gooner РПЗШІ Potushnovibecoding/Cybersport Platfrom-AI Project
+
+ ✓ tests/tournaments.test.ts (5 tests) 312ms
+   ✓ критерії приймання MVP (тема-01) > після створення турнір з'являється у списку зі статусом «Реєстрація»  309ms
+ ✓ tests/smoke.test.ts (1 test) 440ms
+   ✓ project setup > runs a basic Vitest test  439ms
+stderr | tests/actions-tournaments.test.ts > точки доступу: турніри > успішний виклик: організатор створює турнір і він є в базі
+Серверна дія завершилася винятком: TypeError: Cannot read properties of null (reading 'get')
+    at createTournamentAction (C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\app\tournaments\new\actions.ts:8:32)
+    at submit (C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\tests\helpers\submit.ts:20:26)
+    at C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\tests\actions-tournaments.test.ts:14:26
+    at file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+stderr | tests/actions-tournaments.test.ts > точки доступу: турніри > невалідні дані: порожня назва турніру повз форму відхиляється з кодом 400
+Серверна дія завершилася винятком: TypeError: Cannot read properties of null (reading 'get')
+    at createTournamentAction (C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\app\tournaments\new\actions.ts:8:32)
+    at submit (C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\tests\helpers\submit.ts:20:26)
+    at C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\tests\actions-tournaments.test.ts:36:26
+    at file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+stderr | tests/actions-tournaments.test.ts > точки доступу: турніри > чужий запис: акаунт Б не бачить і не видаляє турнір акаунта А
+Серверна дія завершилася винятком: TypeError: Cannot read properties of null (reading 'get')
+    at createTournamentAction (C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\app\tournaments\new\actions.ts:8:32)
+    at submit (C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\tests\helpers\submit.ts:20:26)
+    at C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\tests\actions-tournaments.test.ts:48:27
+    at file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+stderr | tests/actions-tournaments.test.ts > точки доступу: турніри > невалідний формат id: видалення турніру з некоректним UUID відхиляється з кодом 400
+Серверна дія завершилася винятком: TypeError: call is not a function
+    at submit (C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\tests\helpers\submit.ts:20:26)
+    at C:\Users\Goi Mykola\Downloads\Gooner РПЗШІ Potushnovibecoding\Cybersport Platfrom-AI Project\tests\actions-tournaments.test.ts:71:26
+    at file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11
+    at file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26
+    at file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20
+    at new Promise (<anonymous>)
+    at runWithTimeout (file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)
+    at runTest (file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at runSuite (file:///C:/Users/Goi%20Mykola/Downloads/Gooner%20%D0%A0%D0%9F%D0%97%D0%A8%D0%86%20Potushnovibecoding/Cybersport%20Platfrom-AI%20Project/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)
+
+ ❯ tests/actions-tournaments.test.ts (4 tests | 4 failed) 522ms
+   × точки доступу: турніри > успішний виклик: організатор створює турнір і він є в базі 519ms
+     → expected +0 to be 201 // Object.is equality
+   × точки доступу: турніри > невалідні дані: порожня назва турніру повз форму відхиляється з кодом 400 1ms
+     → expected +0 to be 400 // Object.is equality
+   × точки доступу: турніри > чужий запис: акаунт Б не бачить і не видаляє турнір акаунта А 1ms
+     → expected +0 to be 201 // Object.is equality
+   × точки доступу: турніри > невалідний формат id: видалення турніру з некоректним UUID відхиляється з кодом 400 1ms
+     → expected +0 to be 400 // Object.is equality
+ ✓ tests/db-tournaments.test.ts (5 tests) 2309ms
+   ✓ операції з даними в базі (tournaments і зв'язок M:N) > створений запис читається назад: створений турнір знаходиться за id  686ms
+   ✓ операції з даними в базі (tournaments і зв'язок M:N) > видалений запис не знаходиться: після видалення турніру getTournament повертає null  488ms
+   ✓ операції з даними в базі (tournaments і зв'язок M:N) > оновлення змінює запис: updateTournament змінює статус турніру на «Триває»  399ms
+   ✓ операції з даними в базі (tournaments і зв'язок M:N) > зв'язок «багато до багатьох» створюється і читається: заявка команди зберігається в tournament_applications  638ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/actions-tournaments.test.ts > точки доступу: турніри > успішний виклик: організатор створює турнір і він є в базі
+AssertionError: expected +0 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 0
+
+ ❯ tests/actions-tournaments.test.ts:21:27
+     19|     });
+     20| 
+     21|     expect(result.status).toBe(201);
+       |                           ^
+     22|     expect(result.id).toBeTruthy();
+     23| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/actions-tournaments.test.ts > точки доступу: турніри > невалідні дані: порожня назва турніру повз форму відхиляється з кодом 400
+AssertionError: expected +0 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 0
+
+ ❯ tests/actions-tournaments.test.ts:43:27
+     41|     });
+     42| 
+     43|     expect(result.status).toBe(400);
+       |                           ^
+     44|     expect(result.fieldErrors?.name).toBeTruthy();
+     45|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/actions-tournaments.test.ts > точки доступу: турніри > чужий запис: акаунт Б не бачить і не видаляє турнір акаунта А
+AssertionError: expected +0 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 0
+
+ ❯ tests/actions-tournaments.test.ts:54:28
+     52|       startDate: "20.11.2026",
+     53|     });
+     54|     expect(created.status).toBe(201);
+       |                            ^
+     55|     const id = created.id ?? "";
+     56| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/actions-tournaments.test.ts > точки доступу: турніри > невалідний формат id: видалення турніру з некоректним UUID відхиляється з кодом 400
+AssertionError: expected +0 to be 400 // Object.is equality
+
+- Expected
++ Received
+
+- 400
++ 0
+
+ ❯ tests/actions-tournaments.test.ts:72:27
+     70|   it("невалідний формат id: видалення турніру з некоректним UUID відхи…
+     71|     const result = await submit(getDeleteAction(), { id: "not-a-valid-…
+     72|     expect(result.status).toBe(400);
+       |                           ^
+     73|   });
+     74| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  4 failed | 11 passed (15)
+   Start at  18:51:57
+   Duration  2.81s (transform 162ms, setup 553ms, collect 236ms, tests 3.58s, environment 1ms, prepare 385ms)
+
