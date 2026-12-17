@@ -12,11 +12,11 @@
 | З3 | npm audit | `semver 7.0.0–7.8.5` (ReDoS у `sharp/semver`) та dev-пакети (`cross-spawn`, `vite`, `zod`, `minimatch`) | середня | `package-lock.json` | Виправлено: безпечне оновлення `npm audit fix` (без `--force`) | `dc3d995`; 13 із 17 вразливостей усунуто |
 | З4 | npm audit | `next 16.0.0–16.4.4` (оновлення до `16.5.3` потребує `--force`) | середня (невиправна без `--force` за обмеженнями курсу) | `package.json` (`next@16.3.6`) | Обґрунтовано в 5.2 і 5.3: `npm audit fix --force` заборонено правилами курсу; застосунок на Vercel не використовує `use cache`, Image Optimization із SVG та Edge runtime routes | `npm audit --omit=dev` |
 | З5 | npm audit | `vitest` (`@vitest/mocker`, `tinypool`, devDependencies; оновлення до `5.1.2` потребує `--force`) | середня (знижено на 1 рівень як `devDependencies`) | `package.json` (`vitest@^3`) | Обґрунтовано в 5.2 і 5.3: тестовий раннер лише для розробки, не потрапляє у продакшн-збірку на Vercel; `--force` заборонено | `npm audit` |
-| З6 | аудит політик | 7 функцій `security definer` із `anon_викликає = true` (`can_see_tournament`, `handle_new_user`, `my_profile_id`, `my_role`, `owns_team`, `owns_tournament`, `participates_in_tournament`) | середня | `public.*` (міграція ПР 5) | Виправити на кроці 9 (міграція `policy_fixes`) | Запит 3 (крок 8) |
-| З7 | аудит політик | Політика `profiles_select` має умову `using (true)` (позначка «ДОЗВОЛЯЄ ВСЕ») | середня | `public.profiles` (`profiles_select`) | Виправити на кроці 9 (міграція `policy_fixes`: обмежити до `user_id = auth.uid()`) | Запит 2 (крок 8) |
-| З8 | аудит політик | Роль `anon` має привілей `SELECT` на 5 таблицях ПР 4 (`anon_читає = true`, хоча політик для `anon` немає) | низька | `public.tournaments`, `teams`, `tournament_applications`, `matches`, `reports` | Виправити на кроці 9 (міграція `policy_fixes`: `revoke select ... from anon`) | Запит 1 (крок 8) |
+| З6 | аудит політик | 7 функцій `security definer` із `anon_викликає = true` (`can_see_tournament`, `handle_new_user`, `my_profile_id`, `my_role`, `owns_team`, `owns_tournament`, `participates_in_tournament`) | середня | `public.*` (міграція ПР 5) | Виправлено: міграція `policy_fixes` (`revoke execute ... from public, anon`, `grant execute ... to authenticated`) | `20261217230342_policy_fixes.sql`; Запит 3: `anon_викликає = false` для всіх 8 функцій |
+| З7 | аудит політик | Політика `profiles_select` має умову `using (true)` (позначка «ДОЗВОЛЯЄ ВСЕ») | середня | `public.profiles` (`profiles_select`) | Виправлено: міграція `policy_fixes` замінила `using (true)` на `using (user_id = auth.uid())` | `20261217230342_policy_fixes.sql`; Запит 2: 0 позначок ризику |
+| З8 | аудит політик | Роль `anon` має привілей `SELECT` на 5 таблицях ПР 4 (`anon_читає = true`, хоча політик для `anon` немає) | низька | `public.tournaments`, `teams`, `tournament_applications`, `matches`, `reports` | Виправлено: міграція `policy_fixes` (`revoke select ... from anon`) | `20261217230342_policy_fixes.sql`; Запит 1: `anon_читає = false` для всіх 8 таблиць |
 
-## 5.6. Аудит політик доступу (стан до кроку 9)
+## 5.6. Аудит політик доступу (стан після кроку 9)
 
 | Таблиця | Політика | Дія | Кому | Умова своїми словами | Позначка запиту 2 | Що змінилося з ПР 5 |
 |---|---|---|---|---|---|---|
@@ -29,7 +29,7 @@
 | `matches` | `matches_insert_organizer` | INSERT | `{authenticated}` | Створювати матч може лише організатор-власник турніру | — | без змін |
 | `matches` | `matches_select` | SELECT | `{authenticated}` | Читати матчі може організатор або учасник турніру (`can_see_tournament`) | — | без змін |
 | `matches` | `matches_update_participant` | UPDATE | `{authenticated}` | Оновлювати матч (рахунок/статус) може організатор або учасник турніру | — | без змін |
-| `profiles` | `profiles_select` | SELECT | `{authenticated}` | Будь-який авторизований користувач читає таблицю профілів (`true`) | ДОЗВОЛЯЄ ВСЕ | без змін (заплановано звузити на кроці 9) |
+| `profiles` | `profiles_select` | SELECT | `{authenticated}` | Користувач читає лише власний профіль (`user_id = auth.uid()`) | — | змінено в ПР 7 (`20261217230342_policy_fixes.sql`) |
 | `profiles` | `profiles_update_own` | UPDATE | `{authenticated}` | Оновлювати лише власний профіль (`user_id = auth.uid()`, тільки `full_name`) | — | без змін |
 | `reports` | `reports_delete_organizer` | DELETE | `{authenticated}` | Видаляти скаргу може лише організатор-власник турніру | — | без змін |
 | `reports` | `reports_insert_participant` | INSERT | `{authenticated}` | Подавати скаргу може лише учасник або організатор від свого імені | — | без змін |
