@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
 import { LiveRefresh } from "@/components/live-refresh";
+import { modelConfigured } from "@/lib/ai/model";
 import { getTournament, listApplications } from "@/lib/data/tournaments";
 import { listMatchesByTournament, type MatchStatus } from "@/lib/data/matches";
 import { deleteTournamentAction, updateApplicationAction } from "./actions";
@@ -275,30 +276,38 @@ export default async function TournamentDetailPage({
           </p>
         )}
 
-        <ActionForm action={generateRecapAction} className="space-y-3">
-          <input type="hidden" name="tournament_id" value={tournament.id} />
-          <label
-            htmlFor="recap-note"
-            className="block text-xs font-medium text-slate-300"
-          >
-            Нотатка організатора (до 1000 символів)
-          </label>
-          <textarea
-            id="recap-note"
-            name="note"
-            rows={3}
-            required
-            maxLength={1000}
-            placeholder="Наприклад: Команда Cyber Wolves 1П виграла півфінал 2:1 у напруженій боротьбі, попереду фінал."
-            className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200 focus:border-emerald-500 focus:outline-none"
-          />
-          <button
-            type="submit"
-            className="rounded-xl bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400 transition-colors"
-          >
-            Згенерувати ШІ-підсумок
-          </button>
-        </ActionForm>
+        {modelConfigured() ? (
+          <ActionForm action={generateRecapAction} className="space-y-3">
+            <input type="hidden" name="tournament_id" value={tournament.id} />
+            <label
+              htmlFor="recap-note"
+              className="block text-xs font-medium text-slate-300"
+            >
+              Нотатка організатора (до 1000 символів)
+            </label>
+            <textarea
+              id="recap-note"
+              name="note"
+              rows={3}
+              required
+              maxLength={1000}
+              placeholder="Наприклад: Команда Cyber Wolves 1П виграла півфінал 2:1 у напруженій боротьбі, попереду фінал."
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200 focus:border-emerald-500 focus:outline-none"
+            />
+            <button
+              type="submit"
+              className="rounded-xl bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400 transition-colors"
+            >
+              Згенерувати ШІ-підсумок
+            </button>
+          </ActionForm>
+        ) : (
+          <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+            Генерація ШІ-підсумку тимчасово недоступна (ключ моделі не
+            налаштовано). Решта функцій сторінки турніру працює у звичайному
+            режимі.
+          </p>
+        )}
       </section>
 
       <section className="space-y-4">

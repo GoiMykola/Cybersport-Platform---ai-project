@@ -2,8 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { isAccessDenied, type ActionResult } from "@/lib/action-result";
-import { CACHE_TTL_SECONDS, aiLimits } from "@/lib/ai/limits";
-import { askModel } from "@/lib/ai/model";
+import { CACHE_TTL_SECONDS, MODEL_TIMEOUT_MS, aiLimits } from "@/lib/ai/limits";
+import {
+  ModelNotConfiguredError,
+  ModelTimeoutError,
+  ModelUnavailableError,
+  askModel,
+  modelConfigured,
+} from "@/lib/ai/model";
 import {
   RECAP_SCHEMA,
   SYSTEM_PROMPT,
@@ -28,7 +34,7 @@ import { isValidUuid } from "@/lib/validation/tournaments";
 const UNAVAILABLE =
   "Генерація ШІ-підсумку зараз недоступна. Оновіть підсумок вручну або спробуйте пізніше.";
 
-// POST /tournaments/[id] — кешування відповідей моделі в БД (ПР 6, крок 14).
+// POST /tournaments/[id] — таймаут і коректна поведінка при відмові сервісу (ПР 6, крок 15).
 export async function generateRecapAction(
   _previous: ActionResult | null,
   formData: FormData
@@ -54,6 +60,11 @@ export async function generateRecapAction(
   const tournament = await getTournament(tournamentId);
   if (!tournament) {
     return { status: 404, message: "Турнір не знайдено." };
+  }
+
+  // Без ключа провайдера функція вимкнена, застосунок працює без падіння.
+  if (!modelConfigured()) {
+    return { status: 503, message: UNAVAILABLE };
   }
 
   const userMessage = buildUserMessage(tournament, note);
@@ -88,18 +99,38 @@ export async function generateRecapAction(
       };
     }
 
-    // 3. Виклик моделі + 1 повторна спроба при невалідній відповіді + запис у кеш.
+    // 3. Виклик моделі з таймаутом і 1 повторною спробою при невалідній відповіді.
     for (let attempt = 1; attempt <= 2 && !recap; attempt++) {
-      await recordCall(false);
-      const reply = await askModel({
-        system: SYSTEM_PROMPT,
-        user: userMessage,
-        jsonSchema: RECAP_SCHEMA,
-      });
-      const checked = checkRecapReply(reply.text, tournament.game);
-      if (checked.ok) {
-        recap = checked.value;
-        await writeCache(key, reply.text, CACHE_TTL_SECONDS);
+      try {
+        await recordCall(false);
+        const reply = await askModel({
+          system: SYSTEM_PROMPT,
+          user: userMessage,
+          jsonSchema: RECAP_SCHEMA,
+          timeoutMs: MODEL_TIMEOUT_MS,
+        });
+        const checked = checkRecapReply(reply.text, tournament.game);
+        if (checked.ok) {
+          recap = checked.value;
+          await writeCache(key, reply.text, CACHE_TTL_SECONDS);
+        }
+      } catch (error) {
+        if (error instanceof ModelTimeoutError) {
+          return {
+            status: 503,
+            message: "Модель не відповіла вчасно. " + UNAVAILABLE,
+          };
+        }
+        if (
+          error instanceof ModelUnavailableError ||
+          error instanceof ModelNotConfiguredError
+        ) {
+          return {
+            status: 503,
+            message: "Сервіс моделі недоступний. " + UNAVAILABLE,
+          };
+        }
+        throw error;
       }
     }
   }
