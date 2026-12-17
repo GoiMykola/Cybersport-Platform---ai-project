@@ -1,13 +1,10 @@
 import Link from "next/link";
 import { getMyTeam } from "@/lib/data/teams";
-import { listTournaments } from "@/lib/data/tournaments";
+import { getTournament } from "@/lib/data/tournaments";
 import { addMemberAction, removeMemberAction } from "./actions";
 
 export default async function MyTeamPage() {
-  const [team, allTournaments] = await Promise.all([
-    getMyTeam(),
-    listTournaments(),
-  ]);
+  const team = await getMyTeam();
 
   if (!team) {
     return (
@@ -31,9 +28,9 @@ export default async function MyTeamPage() {
     );
   }
 
-  const activeTournament = allTournaments.find(
-    (t) => t.id === team.activeTournamentId
-  );
+  const activeTournament = team.activeTournamentId
+    ? await getTournament(team.activeTournamentId)
+    : null;
   const isLocked = activeTournament?.status === "Триває";
 
   return (
