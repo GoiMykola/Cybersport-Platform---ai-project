@@ -2,20 +2,25 @@
 
 import { revalidatePath } from "next/cache";
 import { isAccessDenied, type ActionResult } from "@/lib/action-result";
-import { aiLimits } from "@/lib/ai/limits";
+import { CACHE_TTL_SECONDS, aiLimits } from "@/lib/ai/limits";
 import { askModel } from "@/lib/ai/model";
 import {
   RECAP_SCHEMA,
   SYSTEM_PROMPT,
+  buildUserMessage,
+  cacheKey,
   checkRecapReply,
   formatRecap,
+  normalizeNote,
   type RecapPayload,
 } from "@/lib/ai/tournament-recap";
 import { currentUserId } from "@/lib/auth";
 import {
   appCallsToday,
   countMyCallsSince,
+  readCache,
   recordCall,
+  writeCache,
 } from "@/lib/data/db/ai-guard";
 import { getTournament, saveTournamentRecap } from "@/lib/data/db/tournaments";
 import { isValidUuid } from "@/lib/validation/tournaments";
@@ -23,7 +28,7 @@ import { isValidUuid } from "@/lib/validation/tournaments";
 const UNAVAILABLE =
   "Генерація ШІ-підсумку зараз недоступна. Оновіть підсумок вручну або спробуйте пізніше.";
 
-// POST /tournaments/[id] — обмеження споживання в БД (ПР 6, крок 13).
+// POST /tournaments/[id] — кешування відповідей моделі в БД (ПР 6, крок 14).
 export async function generateRecapAction(
   _previous: ActionResult | null,
   formData: FormData
@@ -51,41 +56,51 @@ export async function generateRecapAction(
     return { status: 404, message: "Турнір не знайдено." };
   }
 
-  // Ліміти споживання: лічильники зберігаються лише в БД.
-  const limits = aiLimits();
-  const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-  if ((await countMyCallsSince(hourAgo)) >= limits.perUserPerHour) {
-    return {
-      status: 429,
-      message: `Не більше ${limits.perUserPerHour} генерацій ШІ-підсумку на годину. Спробуйте пізніше.`,
-    };
-  }
-  if ((await appCallsToday()) >= limits.appPerDay) {
-    return {
-      status: 429,
-      message:
-        "Денний ліміт генерацій ШІ-підсумків для застосунку вичерпано. Спробуйте завтра.",
-    };
-  }
+  const userMessage = buildUserMessage(tournament, note);
+  const key = cacheKey(buildUserMessage(tournament, normalizeNote(note)));
 
-  const userMessage =
-    `Турнір: ${tournament.name}\n` +
-    `Дисципліна: ${tournament.game}\n` +
-    `Формат: ${tournament.format}\n` +
-    `Статус: ${tournament.status}\n` +
-    `Нотатка організатора: ${note}`;
-
+  // 1. Кеш у БД: однаковий запит не оплачується двічі; відповідь із кешу теж перевіряється.
   let recap: RecapPayload | null = null;
-  for (let attempt = 1; attempt <= 2 && !recap; attempt++) {
-    await recordCall(false);
-    const reply = await askModel({
-      system: SYSTEM_PROMPT,
-      user: userMessage,
-      jsonSchema: RECAP_SCHEMA,
-    });
-    const checked = checkRecapReply(reply.text, tournament.game);
+  const cached = await readCache(key);
+  if (cached) {
+    const checked = checkRecapReply(cached, tournament.game);
     if (checked.ok) {
       recap = checked.value;
+      await recordCall(true);
+    }
+  }
+
+  if (!recap) {
+    // 2. Ліміти споживання: лічильники зберігаються лише в БД.
+    const limits = aiLimits();
+    const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    if ((await countMyCallsSince(hourAgo)) >= limits.perUserPerHour) {
+      return {
+        status: 429,
+        message: `Не більше ${limits.perUserPerHour} генерацій ШІ-підсумку на годину. Спробуйте пізніше.`,
+      };
+    }
+    if ((await appCallsToday()) >= limits.appPerDay) {
+      return {
+        status: 429,
+        message:
+          "Денний ліміт генерацій ШІ-підсумків для застосунку вичерпано. Спробуйте завтра.",
+      };
+    }
+
+    // 3. Виклик моделі + 1 повторна спроба при невалідній відповіді + запис у кеш.
+    for (let attempt = 1; attempt <= 2 && !recap; attempt++) {
+      await recordCall(false);
+      const reply = await askModel({
+        system: SYSTEM_PROMPT,
+        user: userMessage,
+        jsonSchema: RECAP_SCHEMA,
+      });
+      const checked = checkRecapReply(reply.text, tournament.game);
+      if (checked.ok) {
+        recap = checked.value;
+        await writeCache(key, reply.text, CACHE_TTL_SECONDS);
+      }
     }
   }
 

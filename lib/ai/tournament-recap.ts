@@ -1,5 +1,6 @@
 // Функція на базі мовної моделі: ШІ-підсумок турніру (Ф8, ПР 6).
-// Інструкція, версія промпту, JSON Schema та перевірка відповіді моделі до запису в БД.
+// Інструкція, версія промпту, JSON Schema, ключ кешу та перевірка відповіді моделі до запису в БД.
+import { createHash } from "node:crypto";
 
 export const PROMPT_VERSION = "tournament-recap-v1";
 export const NOTE_MAX = 1000;
@@ -156,4 +157,29 @@ export function formatRecap(recap: RecapPayload): string {
     recap.summary,
     `Дисципліна: ${recap.game} · Тон: ${recap.tone} · Теги: ${recap.tags.join(", ")}`,
   ].join("\n");
+}
+
+// Нормалізація вводу для кешу: зайві пробіли та регістр не роблять однаковий запит «новим».
+export function normalizeNote(note: string): string {
+  return note.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+export function buildUserMessage(
+  tournament: { name: string; game: string; format: string; status: string },
+  note: string
+): string {
+  return (
+    `Турнір: ${tournament.name}\n` +
+    `Дисципліна: ${tournament.game}\n` +
+    `Формат: ${tournament.format}\n` +
+    `Статус: ${tournament.status}\n` +
+    `Нотатка організатора: ${note}`
+  );
+}
+
+// Ключ кешу: версія промпту + системна інструкція + нормалізований запит із даними турніру.
+export function cacheKey(normalizedUserMessage: string): string {
+  return createHash("sha256")
+    .update(PROMPT_VERSION + "\n" + SYSTEM_PROMPT + "\n" + normalizedUserMessage)
+    .digest("hex");
 }
