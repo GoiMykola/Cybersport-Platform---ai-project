@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { isAccessDenied, type ActionResult } from "@/lib/action-result";
+import { aiLimits } from "@/lib/ai/limits";
 import { askModel } from "@/lib/ai/model";
 import {
   RECAP_SCHEMA,
@@ -11,13 +12,18 @@ import {
   type RecapPayload,
 } from "@/lib/ai/tournament-recap";
 import { currentUserId } from "@/lib/auth";
+import {
+  appCallsToday,
+  countMyCallsSince,
+  recordCall,
+} from "@/lib/data/db/ai-guard";
 import { getTournament, saveTournamentRecap } from "@/lib/data/db/tournaments";
 import { isValidUuid } from "@/lib/validation/tournaments";
 
 const UNAVAILABLE =
   "Генерація ШІ-підсумку зараз недоступна. Оновіть підсумок вручну або спробуйте пізніше.";
 
-// POST /tournaments/[id] — структурований вивід і перевірка відповіді (ПР 6, крок 10).
+// POST /tournaments/[id] — обмеження споживання в БД (ПР 6, крок 13).
 export async function generateRecapAction(
   _previous: ActionResult | null,
   formData: FormData
@@ -45,6 +51,23 @@ export async function generateRecapAction(
     return { status: 404, message: "Турнір не знайдено." };
   }
 
+  // Ліміти споживання: лічильники зберігаються лише в БД.
+  const limits = aiLimits();
+  const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  if ((await countMyCallsSince(hourAgo)) >= limits.perUserPerHour) {
+    return {
+      status: 429,
+      message: `Не більше ${limits.perUserPerHour} генерацій ШІ-підсумку на годину. Спробуйте пізніше.`,
+    };
+  }
+  if ((await appCallsToday()) >= limits.appPerDay) {
+    return {
+      status: 429,
+      message:
+        "Денний ліміт генерацій ШІ-підсумків для застосунку вичерпано. Спробуйте завтра.",
+    };
+  }
+
   const userMessage =
     `Турнір: ${tournament.name}\n` +
     `Дисципліна: ${tournament.game}\n` +
@@ -54,6 +77,7 @@ export async function generateRecapAction(
 
   let recap: RecapPayload | null = null;
   for (let attempt = 1; attempt <= 2 && !recap; attempt++) {
+    await recordCall(false);
     const reply = await askModel({
       system: SYSTEM_PROMPT,
       user: userMessage,
