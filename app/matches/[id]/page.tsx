@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ActionForm } from "@/components/action-form";
 import { getMatch } from "@/lib/data/matches";
 import {
   approveScoreAction,
@@ -115,7 +116,7 @@ export default async function MatchDetailPage({
             офіційний результат затверджує організатор.
           </p>
 
-          <form action={submitScoreAction} className="space-y-4">
+          <ActionForm action={submitScoreAction} className="space-y-4">
             <input type="hidden" name="matchId" value={match.id} />
             <input
               type="hidden"
@@ -165,9 +166,12 @@ export default async function MatchDetailPage({
             >
               Надіслати рахунок (Капітан)
             </button>
-          </form>
+          </ActionForm>
 
-          <form action={approveScoreAction} className="pt-2 border-t border-slate-800">
+          <ActionForm
+            action={approveScoreAction}
+            className="pt-2 border-t border-slate-800"
+          >
             <input type="hidden" name="matchId" value={match.id} />
             <input
               type="hidden"
@@ -180,7 +184,7 @@ export default async function MatchDetailPage({
             >
               Затвердити результат (Організатор)
             </button>
-          </form>
+          </ActionForm>
         </section>
 
         <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-4">
@@ -199,7 +203,7 @@ export default async function MatchDetailPage({
             .
           </p>
 
-          <form action={submitReportAction} className="space-y-3">
+          <ActionForm action={submitReportAction} className="space-y-3">
             <input type="hidden" name="matchId" value={match.id} />
             <input
               type="hidden"
@@ -237,7 +241,7 @@ export default async function MatchDetailPage({
             >
               Надіслати скаргу
             </button>
-          </form>
+          </ActionForm>
         </section>
       </div>
     </div>

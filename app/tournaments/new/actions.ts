@@ -1,23 +1,44 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
-import { createTournament } from "@/lib/data/tournaments";
+import { isAccessDenied, type ActionResult } from "@/lib/action-result";
+import { currentUserId } from "@/lib/auth";
+import { createTournament } from "@/lib/data/db/tournaments";
+import { checkCreateTournament } from "@/lib/validation/tournaments";
 
-export async function createTournamentAction(formData: FormData): Promise<void> {
-  const name = String(formData.get("name") ?? "");
-  const game = String(formData.get("game") ?? "");
-  const maxTeamsRaw = Number(formData.get("maxTeams") ?? 4);
-  const maxTeams: 4 | 8 = maxTeamsRaw === 8 ? 8 : 4;
-  const startDate = String(formData.get("startDate") ?? "");
+// POST /tournaments/new — створити турнір (Т2). Коди: 201, 400, 401, 403.
+export async function createTournamentAction(
+  _previous: ActionResult | null,
+  formData: FormData
+): Promise<ActionResult> {
+  if (!(await currentUserId())) {
+    return { status: 401, message: "Увійдіть, щоб створити турнір." };
+  }
 
-  await createTournament({
-    name,
-    game,
-    maxTeams,
-    startDate,
-  });
+  const checked = checkCreateTournament(formData);
+  if (!checked.ok) {
+    return {
+      status: 400,
+      message: "Перевірте поля форми.",
+      fieldErrors: checked.fieldErrors,
+    };
+  }
 
-  revalidatePath("/");
-  redirect("/");
+  try {
+    const created = await createTournament(checked.value);
+    revalidatePath("/");
+    return {
+      status: 201,
+      id: created.id,
+      message: "Турнір створено.",
+    };
+  } catch (error) {
+    if (isAccessDenied(error)) {
+      return {
+        status: 403,
+        message: "Створювати турніри може лише організатор.",
+      };
+    }
+    throw error;
+  }
 }

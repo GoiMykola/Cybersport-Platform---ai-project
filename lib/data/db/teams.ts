@@ -78,7 +78,9 @@ export async function addTeamMember(
   group: string
 ): Promise<Team | null> {
   const team = await getMyTeam();
-  if (!team) return null;
+  if (!team) {
+    throw new Error("Команду не знайдено або досягнуто ліміту 5 гравців");
+  }
   if (!nickname.trim()) throw new Error("Введіть нікнейм гравця");
   if (team.members.length >= 5) {
     throw new Error("Максимум 5 гравців у складі");

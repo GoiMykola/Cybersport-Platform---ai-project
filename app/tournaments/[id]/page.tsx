@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { ActionForm } from "@/components/action-form";
 import { getTournament, listApplications } from "@/lib/data/tournaments";
 import { listMatchesByTournament, type MatchStatus } from "@/lib/data/matches";
-import { updateApplicationAction } from "./actions";
+import { deleteTournamentAction, updateApplicationAction } from "./actions";
 
 function matchBadge(status: MatchStatus): string {
   switch (status) {
@@ -103,6 +104,15 @@ export default async function TournamentDetailPage({
           >
             Скарги турніру
           </Link>
+          <ActionForm action={deleteTournamentAction}>
+            <input type="hidden" name="id" value={tournament.id} />
+            <button
+              type="submit"
+              className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-300 hover:bg-rose-500/20 transition-colors"
+            >
+              Видалити турнір
+            </button>
+          </ActionForm>
         </div>
       </div>
 
@@ -280,7 +290,7 @@ export default async function TournamentDetailPage({
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex gap-2">
-                        <form action={updateApplicationAction}>
+                        <ActionForm action={updateApplicationAction}>
                           <input
                             type="hidden"
                             name="applicationId"
@@ -302,8 +312,8 @@ export default async function TournamentDetailPage({
                           >
                             Підтвердити
                           </button>
-                        </form>
-                        <form action={updateApplicationAction}>
+                        </ActionForm>
+                        <ActionForm action={updateApplicationAction}>
                           <input
                             type="hidden"
                             name="applicationId"
@@ -325,7 +335,7 @@ export default async function TournamentDetailPage({
                           >
                             Відхилити
                           </button>
-                        </form>
+                        </ActionForm>
                       </div>
                     </td>
                   </tr>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ActionForm } from "@/components/action-form";
 import { listReports, type ReportStatus } from "@/lib/data/reports";
 import { resolveReportAction } from "./actions";
 
@@ -108,7 +109,7 @@ export default async function ModerationPage() {
                 </p>
               ) : (
                 <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
-                  <form action={resolveReportAction}>
+                  <ActionForm action={resolveReportAction}>
                     <input type="hidden" name="reportId" value={report.id} />
                     <input type="hidden" name="status" value="Розглянуто" />
                     <input
@@ -122,8 +123,8 @@ export default async function ModerationPage() {
                     >
                       Позначити як розглянуто
                     </button>
-                  </form>
-                  <form action={resolveReportAction}>
+                  </ActionForm>
+                  <ActionForm action={resolveReportAction}>
                     <input type="hidden" name="reportId" value={report.id} />
                     <input type="hidden" name="status" value="Відхилено" />
                     <input
@@ -137,7 +138,7 @@ export default async function ModerationPage() {
                     >
                       Відхилити скаргу
                     </button>
-                  </form>
+                  </ActionForm>
                 </div>
               )}
             </article>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ActionForm } from "@/components/action-form";
 import { getMyTeam } from "@/lib/data/teams";
 import { getTournament } from "@/lib/data/tournaments";
 import { addMemberAction, removeMemberAction } from "./actions";
@@ -82,7 +83,7 @@ export default async function MyTeamPage() {
             Гравців у складі: {team.members.length} / 5
           </p>
 
-          <form
+          <ActionForm
             action={addMemberAction}
             className="space-y-2.5 pt-3 border-t border-slate-800"
           >
@@ -117,7 +118,7 @@ export default async function MyTeamPage() {
                 ? "Максимум 5 гравців у складі"
                 : "Додати гравця"}
             </button>
-          </form>
+          </ActionForm>
         </section>
 
         <section className="lg:col-span-2 rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-4">
@@ -144,7 +145,7 @@ export default async function MyTeamPage() {
                     {member.role}
                   </span>
                   {member.role !== "Капітан" && (
-                    <form action={removeMemberAction}>
+                    <ActionForm action={removeMemberAction}>
                       <input
                         type="hidden"
                         name="nickname"
@@ -156,7 +157,7 @@ export default async function MyTeamPage() {
                       >
                         Видалити зі складу
                       </button>
-                    </form>
+                    </ActionForm>
                   )}
                 </div>
               </div>

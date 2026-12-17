@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ActionForm } from "@/components/action-form";
 import { createTournamentAction } from "./actions";
 
 export default function NewTournamentPage() {
@@ -19,13 +20,13 @@ export default function NewTournamentPage() {
         </Link>
       </div>
 
-      <form
+      <ActionForm
         action={createTournamentAction}
         className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-5"
       >
         <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
-          Форма працює через серверну дію та модуль даних lib/data/tournaments.ts
-          (макетні дані в пам&apos;яті).
+          Форма працює через серверну дію з валідацією на сервері та збереженням
+          у базі даних.
         </p>
 
         <div className="space-y-4">
@@ -137,7 +138,7 @@ export default function NewTournamentPage() {
             Скасувати
           </Link>
         </div>
-      </form>
+      </ActionForm>
     </div>
   );
 }

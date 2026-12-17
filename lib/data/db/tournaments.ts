@@ -122,9 +122,14 @@ export async function updateTournament(
   return data ? toTournament(data as TournamentRow) : null;
 }
 
-export async function deleteTournament(id: string): Promise<void> {
-  const { error } = await db().from("tournaments").delete().eq("id", id);
+export async function deleteTournament(id: string): Promise<boolean> {
+  const { data, error } = await db()
+    .from("tournaments")
+    .delete()
+    .eq("id", id)
+    .select("id");
   if (error) throw new Error(error.message);
+  return (data ?? []).length > 0;
 }
 
 export async function listApplications(
