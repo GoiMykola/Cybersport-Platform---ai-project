@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { REPORTS, type ReportStatus } from "../data/mock";
+import { listReports, type ReportStatus } from "@/lib/data/reports";
+import { resolveReportAction } from "./actions";
 
 function reportBadge(status: ReportStatus): string {
   switch (status) {
@@ -12,7 +13,9 @@ function reportBadge(status: ReportStatus): string {
   }
 }
 
-export default function ModerationPage() {
+export default async function ModerationPage() {
+  const reports = await listReports();
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -30,81 +33,117 @@ export default function ModerationPage() {
         </Link>
       </div>
 
-      <div className="space-y-4">
-        {REPORTS.map((report) => (
-          <article
-            key={report.id}
-            className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-4"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span
-                    className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${reportBadge(
-                      report.status
-                    )}`}
-                  >
-                    {report.status}
-                  </span>
-                  <span className="rounded-md bg-slate-800 px-2 py-0.5 text-xs text-amber-200">
-                    {report.reason}
-                  </span>
-                  <span className="text-xs text-slate-500">
-                    {report.createdAt}
-                  </span>
+      {reports.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/60 p-10 text-center space-y-4">
+          <p className="text-base font-medium text-slate-200">
+            Активних скарг немає — усі турніри проходять без порушень
+          </p>
+          <div className="pt-2">
+            <Link
+              href="/"
+              className="inline-flex rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition-colors"
+            >
+              ← На головну
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {reports.map((report) => (
+            <article
+              key={report.id}
+              className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-4"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${reportBadge(
+                        report.status
+                      )}`}
+                    >
+                      {report.status}
+                    </span>
+                    <span className="rounded-md bg-slate-800 px-2 py-0.5 text-xs text-amber-200">
+                      {report.reason}
+                    </span>
+                    <span className="text-xs text-slate-500">
+                      {report.createdAt}
+                    </span>
+                  </div>
+                  <h2 className="text-lg font-semibold text-white">
+                    {report.matchTitle}
+                  </h2>
+                  <p className="text-xs text-slate-400">
+                    Автор: {report.author}
+                  </p>
                 </div>
-                <h2 className="text-lg font-semibold text-white">
-                  {report.matchTitle}
-                </h2>
-                <p className="text-xs text-slate-400">Автор: {report.author}</p>
+
+                <div className="flex flex-wrap gap-2">
+                  <Link
+                    href={`/matches/${report.matchId}`}
+                    className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700 transition-colors"
+                  >
+                    Відкрити матч →
+                  </Link>
+                  <Link
+                    href={`/tournaments/${report.tournamentId}`}
+                    className="rounded-xl border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800 transition-colors"
+                  >
+                    Сітка турніру
+                  </Link>
+                </div>
               </div>
 
-              <div className="flex flex-wrap gap-2">
-                <Link
-                  href={`/matches/${report.matchId}`}
-                  className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-700 transition-colors"
-                >
-                  Відкрити матч →
-                </Link>
-                <Link
-                  href={`/tournaments/${report.tournamentId}`}
-                  className="rounded-xl border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800 transition-colors"
-                >
-                  Сітка турніру
-                </Link>
-              </div>
-            </div>
-
-            <p className="rounded-xl border border-slate-800 bg-slate-950 p-4 text-sm text-slate-200">
-              {report.description}
-            </p>
-
-            {report.organizerNote ? (
-              <p className="text-xs text-slate-400">
-                <strong className="text-slate-200">Примітка організатора:</strong>{" "}
-                {report.organizerNote}
+              <p className="rounded-xl border border-slate-800 bg-slate-950 p-4 text-sm text-slate-200">
+                {report.description}
               </p>
-            ) : (
-              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
-                <button
-                  type="button"
-                  disabled
-                  className="rounded-xl bg-emerald-500/30 px-3.5 py-2 text-xs font-semibold text-emerald-200 cursor-not-allowed"
-                >
-                  Позначити як розглянуто (каркас)
-                </button>
-                <button
-                  type="button"
-                  disabled
-                  className="rounded-xl border border-slate-700 bg-slate-800/60 px-3.5 py-2 text-xs font-medium text-slate-400 cursor-not-allowed"
-                >
-                  Відхилити скаргу (каркас)
-                </button>
-              </div>
-            )}
-          </article>
-        ))}
-      </div>
+
+              {report.organizerNote ? (
+                <p className="text-xs text-slate-400">
+                  <strong className="text-slate-200">
+                    Примітка організатора:
+                  </strong>{" "}
+                  {report.organizerNote}
+                </p>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
+                  <form action={resolveReportAction}>
+                    <input type="hidden" name="reportId" value={report.id} />
+                    <input type="hidden" name="status" value="Розглянуто" />
+                    <input
+                      type="hidden"
+                      name="organizerNote"
+                      value="Скаргу перевірено, результат уточнено організатором."
+                    />
+                    <button
+                      type="submit"
+                      className="rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 transition-colors"
+                    >
+                      Позначити як розглянуто
+                    </button>
+                  </form>
+                  <form action={resolveReportAction}>
+                    <input type="hidden" name="reportId" value={report.id} />
+                    <input type="hidden" name="status" value="Відхилено" />
+                    <input
+                      type="hidden"
+                      name="organizerNote"
+                      value="Порушень регламенту не виявлено."
+                    />
+                    <button
+                      type="submit"
+                      className="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700 transition-colors"
+                    >
+                      Відхилити скаргу
+                    </button>
+                  </form>
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

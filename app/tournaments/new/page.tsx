@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { createTournamentAction } from "./actions";
 
 export default function NewTournamentPage() {
   return (
@@ -18,10 +19,13 @@ export default function NewTournamentPage() {
         </Link>
       </div>
 
-      <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-5">
-        <p className="rounded-xl border border-sky-500/30 bg-sky-500/10 px-4 py-3 text-xs text-sky-200">
-          Статичний макет форми (каркас ПР 2). Збереження даних у базу
-          підключається в наступних практичних роботах.
+      <form
+        action={createTournamentAction}
+        className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-5"
+      >
+        <p className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-200">
+          Форма працює через серверну дію та модуль даних lib/data/tournaments.ts
+          (макетні дані в пам&apos;яті).
         </p>
 
         <div className="space-y-4">
@@ -34,10 +38,12 @@ export default function NewTournamentPage() {
             </label>
             <input
               id="tournament-name"
+              name="name"
               type="text"
+              required
+              placeholder="Наприклад, Зимовий кубок коледжу з CS2"
               defaultValue="Зимовий кубок коледжу з CS2"
-              readOnly
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100"
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
@@ -51,9 +57,9 @@ export default function NewTournamentPage() {
               </label>
               <select
                 id="tournament-game"
+                name="game"
                 defaultValue="CS2"
-                disabled
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
               >
                 <option value="CS2">CS2</option>
                 <option value="Valorant">Valorant</option>
@@ -70,9 +76,9 @@ export default function NewTournamentPage() {
               </label>
               <select
                 id="tournament-limit"
+                name="maxTeams"
                 defaultValue="4"
-                disabled
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
               >
                 <option value="4">4 команди (півфінали + фінал)</option>
                 <option value="8">8 команд (чвертьфінали + фінал)</option>
@@ -90,10 +96,11 @@ export default function NewTournamentPage() {
               </label>
               <input
                 id="tournament-date"
+                name="startDate"
                 type="text"
+                required
                 defaultValue="15.10.2026"
-                readOnly
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100"
+                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
               />
             </div>
 
@@ -111,11 +118,10 @@ export default function NewTournamentPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
           <div className="flex flex-wrap gap-3">
             <button
-              type="button"
-              disabled
-              className="rounded-xl bg-emerald-500/40 px-4 py-2.5 text-sm font-semibold text-slate-200 cursor-not-allowed"
+              type="submit"
+              className="rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition-colors"
             >
-              Створити турнір (каркас)
+              Створити турнір
             </button>
             <Link
               href="/tournaments/1"
@@ -131,7 +137,7 @@ export default function NewTournamentPage() {
             Скасувати
           </Link>
         </div>
-      </div>
+      </form>
     </div>
   );
 }

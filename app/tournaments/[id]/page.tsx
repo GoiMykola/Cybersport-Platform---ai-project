@@ -1,10 +1,7 @@
 import Link from "next/link";
-import {
-  APPLICATIONS,
-  MATCHES,
-  getTournamentById,
-  type MatchStatus,
-} from "../../data/mock";
+import { getTournament, listApplications } from "@/lib/data/tournaments";
+import { listMatchesByTournament, type MatchStatus } from "@/lib/data/matches";
+import { updateApplicationAction } from "./actions";
 
 function matchBadge(status: MatchStatus): string {
   switch (status) {
@@ -27,14 +24,39 @@ export default async function TournamentDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const tournament = getTournamentById(id);
-  const applications = APPLICATIONS.filter(
-    (app) => app.tournamentId === tournament.id
-  );
-  const displayApplications =
-    applications.length > 0 ? applications : APPLICATIONS.slice(0, 4);
-  const semifinals = MATCHES.filter((m) => m.round.startsWith("Півфінал"));
-  const finalMatch = MATCHES.find((m) => m.round === "Фінал");
+  const [tournament, applications, matches] = await Promise.all([
+    getTournament(id),
+    listApplications(id),
+    listMatchesByTournament(id),
+  ]);
+
+  if (!tournament) {
+    return (
+      <div className="mx-auto max-w-xl rounded-2xl border border-dashed border-slate-700 bg-slate-900/60 p-10 text-center space-y-4">
+        <h1 className="text-xl font-bold text-white">
+          Турнір із цим ідентифікатором не знайдено або його видалено
+        </h1>
+        <p className="text-sm text-slate-400">
+          Заявок і матчів у цьому турнірі поки немає. Перейдіть до списку
+          турнірів, щоб обрати активне змагання.
+        </p>
+        <div className="pt-2">
+          <Link
+            href="/"
+            className="inline-flex rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition-colors"
+          >
+            ← До списку турнірів
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const semifinals = matches.filter((m) => m.round.startsWith("Півфінал"));
+  const finalMatch = matches.find((m) => m.round === "Фінал");
+  const canGenerateBracket =
+    tournament.status === "Реєстрація" &&
+    tournament.confirmedTeams === tournament.maxTeams;
 
   return (
     <div className="space-y-8">
@@ -91,119 +113,126 @@ export default async function TournamentDetailPage({
               Турнірна сітка Single Elimination (Ф4, Ф6)
             </h2>
             <p className="text-xs text-slate-400">
-              Натисніть на будь-який матч, щоб переглянути деталі, подати рахунок або скаргу.
+              Натисніть на будь-який матч, щоб переглянути деталі, подати
+              рахунок або скаргу.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              disabled
-              className="rounded-xl border border-slate-700 bg-slate-800/60 px-3.5 py-2 text-xs font-medium text-slate-400 cursor-not-allowed"
-            >
-              Згенерувати сітку ({tournament.confirmedTeams}/{tournament.maxTeams})
-            </button>
-            <button
-              type="button"
-              disabled
-              className="rounded-xl border border-slate-700 bg-slate-800/60 px-3.5 py-2 text-xs font-medium text-slate-400 cursor-not-allowed"
-            >
-              Завершити турнір (Ф1)
-            </button>
-          </div>
+          {tournament.status === "Реєстрація" && (
+            <div className="flex items-center gap-3">
+              <span className="text-xs text-slate-400">
+                Підтверджено {tournament.confirmedTeams} з {tournament.maxTeams}{" "}
+                команд
+              </span>
+              <button
+                type="button"
+                disabled={!canGenerateBracket}
+                className="rounded-xl border border-slate-700 bg-slate-800/60 px-3.5 py-2 text-xs font-medium text-slate-300 disabled:opacity-50"
+              >
+                Згенерувати сітку
+              </button>
+            </div>
+          )}
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-2">
-          <div className="space-y-3">
-            <h3 className="text-xs font-mono uppercase tracking-wider text-slate-400">
-              Раунд 1 · Півфінали
-            </h3>
-            {semifinals.map((match) => (
-              <Link
-                key={match.id}
-                href={`/matches/${match.id}`}
-                className="block rounded-2xl border border-slate-800 bg-slate-900/90 p-4 hover:border-emerald-500/50 transition-colors"
-              >
-                <div className="mb-3 flex items-center justify-between text-xs">
-                  <span className="font-medium text-slate-400">
-                    {match.round} · {match.scheduledAt}
-                  </span>
-                  <span
-                    className={`rounded-full border px-2.5 py-0.5 font-medium ${matchBadge(
-                      match.status
-                    )}`}
-                  >
-                    {match.status}
-                  </span>
-                </div>
-                <div className="space-y-2 text-sm">
-                  <div className="flex items-center justify-between rounded-lg bg-slate-950 px-3 py-2">
-                    <span className="font-medium text-white">
-                      [{match.teamATag}] {match.teamA}
-                    </span>
-                    <span className="font-mono text-base font-bold text-emerald-400">
-                      {match.scoreA}
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between rounded-lg bg-slate-950 px-3 py-2">
-                    <span className="font-medium text-slate-200">
-                      [{match.teamBTag}] {match.teamB}
-                    </span>
-                    <span className="font-mono text-base font-bold text-slate-300">
-                      {match.scoreB}
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            ))}
+        {matches.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/60 p-8 text-center text-sm text-slate-300">
+            Сітку цього турніру ще не згенеровано — дочекайтеся підтвердження{" "}
+            {tournament.maxTeams} команд.
           </div>
+        ) : (
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="space-y-3">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-slate-400">
+                Раунд 1 · Півфінали
+              </h3>
+              {semifinals.map((match) => (
+                <Link
+                  key={match.id}
+                  href={`/matches/${match.id}`}
+                  className="block rounded-2xl border border-slate-800 bg-slate-900/90 p-4 hover:border-emerald-500/50 transition-colors"
+                >
+                  <div className="mb-3 flex items-center justify-between text-xs">
+                    <span className="font-medium text-slate-400">
+                      {match.round} · {match.scheduledAt}
+                    </span>
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 font-medium ${matchBadge(
+                        match.status
+                      )}`}
+                    >
+                      {match.status}
+                    </span>
+                  </div>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex items-center justify-between rounded-lg bg-slate-950 px-3 py-2">
+                      <span className="font-medium text-white">
+                        [{match.teamATag}] {match.teamA}
+                      </span>
+                      <span className="font-mono text-base font-bold text-emerald-400">
+                        {match.scoreA}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between rounded-lg bg-slate-950 px-3 py-2">
+                      <span className="font-medium text-slate-200">
+                        [{match.teamBTag}] {match.teamB}
+                      </span>
+                      <span className="font-mono text-base font-bold text-slate-300">
+                        {match.scoreB}
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
 
-          <div className="space-y-3">
-            <h3 className="text-xs font-mono uppercase tracking-wider text-slate-400">
-              Раунд 2 · Фінал
-            </h3>
-            {finalMatch && (
-              <Link
-                href={`/matches/${finalMatch.id}`}
-                className="block rounded-2xl border border-emerald-500/30 bg-slate-900/90 p-5 hover:border-emerald-400 transition-colors"
-              >
-                <div className="mb-3 flex items-center justify-between text-xs">
-                  <span className="font-medium text-emerald-300">
-                    {finalMatch.round} · {finalMatch.scheduledAt}
-                  </span>
-                  <span
-                    className={`rounded-full border px-2.5 py-0.5 font-medium ${matchBadge(
-                      finalMatch.status
-                    )}`}
-                  >
-                    {finalMatch.status}
-                  </span>
-                </div>
-                <div className="space-y-2 text-sm">
-                  <div className="flex items-center justify-between rounded-lg bg-slate-950 px-3 py-2.5">
-                    <span className="font-medium text-white">
-                      [{finalMatch.teamATag}] {finalMatch.teamA}
+            <div className="space-y-3">
+              <h3 className="text-xs font-mono uppercase tracking-wider text-slate-400">
+                Раунд 2 · Фінал
+              </h3>
+              {finalMatch && (
+                <Link
+                  href={`/matches/${finalMatch.id}`}
+                  className="block rounded-2xl border border-emerald-500/30 bg-slate-900/90 p-5 hover:border-emerald-400 transition-colors"
+                >
+                  <div className="mb-3 flex items-center justify-between text-xs">
+                    <span className="font-medium text-emerald-300">
+                      {finalMatch.round} · {finalMatch.scheduledAt}
                     </span>
-                    <span className="font-mono text-base font-bold text-slate-300">
-                      {finalMatch.scoreA}
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 font-medium ${matchBadge(
+                        finalMatch.status
+                      )}`}
+                    >
+                      {finalMatch.status}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between rounded-lg bg-slate-950 px-3 py-2.5">
-                    <span className="italic text-slate-400">
-                      {finalMatch.teamB}
-                    </span>
-                    <span className="font-mono text-base font-bold text-slate-500">
-                      {finalMatch.scoreB}
-                    </span>
+                  <div className="space-y-2 text-sm">
+                    <div className="flex items-center justify-between rounded-lg bg-slate-950 px-3 py-2.5">
+                      <span className="font-medium text-white">
+                        [{finalMatch.teamATag}] {finalMatch.teamA}
+                      </span>
+                      <span className="font-mono text-base font-bold text-slate-300">
+                        {finalMatch.scoreA}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between rounded-lg bg-slate-950 px-3 py-2.5">
+                      <span className="italic text-slate-400">
+                        {finalMatch.teamB}
+                      </span>
+                      <span className="font-mono text-base font-bold text-slate-500">
+                        {finalMatch.scoreB}
+                      </span>
+                    </div>
                   </div>
-                </div>
-                <p className="mt-3 text-xs text-slate-400">
-                  Переможець Півфіналу 2 автоматично з&apos;явиться тут після
-                  затвердження результату організатором.
-                </p>
-              </Link>
-            )}
+                  <p className="mt-3 text-xs text-slate-400">
+                    Переможець Півфіналу 2 автоматично з&apos;явиться тут після
+                    затвердження результату організатором.
+                  </p>
+                </Link>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </section>
 
       <section className="space-y-4">
@@ -211,64 +240,100 @@ export default async function TournamentDetailPage({
           <h2 className="text-xl font-semibold text-white">
             Заявки команд на участь (Ф3)
           </h2>
-          <button
-            type="button"
-            disabled
-            className="rounded-xl bg-emerald-500/30 px-3.5 py-2 text-xs font-semibold text-emerald-200 cursor-not-allowed"
-          >
-            Подати заявку (доступно капітану під час реєстрації)
-          </button>
+          <span className="text-xs text-slate-400">
+            Усього заявок: {applications.length}
+          </span>
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/80">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-800 bg-slate-950/60 text-xs uppercase text-slate-400">
-              <tr>
-                <th className="px-4 py-3">Команда</th>
-                <th className="px-4 py-3">Капітан</th>
-                <th className="px-4 py-3">Гравців</th>
-                <th className="px-4 py-3">Статус</th>
-                <th className="px-4 py-3 text-right">Дія організатора</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-800/80">
-              {displayApplications.map((app) => (
-                <tr key={app.id}>
-                  <td className="px-4 py-3 font-medium text-white">
-                    [{app.teamTag}] {app.teamName}
-                  </td>
-                  <td className="px-4 py-3 text-slate-300">
-                    {app.captainNickname}
-                  </td>
-                  <td className="px-4 py-3 font-mono text-slate-300">
-                    {app.playersCount} / 5
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs text-emerald-300">
-                      {app.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-right space-x-2">
-                    <button
-                      type="button"
-                      disabled
-                      className="rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-400 cursor-not-allowed"
-                    >
-                      Підтвердити
-                    </button>
-                    <button
-                      type="button"
-                      disabled
-                      className="rounded-lg border border-slate-700 px-2.5 py-1 text-xs text-slate-400 cursor-not-allowed"
-                    >
-                      Відхилити
-                    </button>
-                  </td>
+        {applications.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/60 p-8 text-center text-sm text-slate-300">
+            Заявок на цей турнір поки немає.
+          </div>
+        ) : (
+          <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/80">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-800 bg-slate-950/60 text-xs uppercase text-slate-400">
+                <tr>
+                  <th className="px-4 py-3">Команда</th>
+                  <th className="px-4 py-3">Капітан</th>
+                  <th className="px-4 py-3">Гравців</th>
+                  <th className="px-4 py-3">Статус</th>
+                  <th className="px-4 py-3 text-right">Дія організатора</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody className="divide-y divide-slate-800/80">
+                {applications.map((app) => (
+                  <tr key={app.id}>
+                    <td className="px-4 py-3 font-medium text-white">
+                      [{app.teamTag}] {app.teamName}
+                    </td>
+                    <td className="px-4 py-3 text-slate-300">
+                      {app.captainNickname}
+                    </td>
+                    <td className="px-4 py-3 font-mono text-slate-300">
+                      {app.playersCount} / 5
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs text-emerald-300">
+                        {app.status}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="inline-flex gap-2">
+                        <form action={updateApplicationAction}>
+                          <input
+                            type="hidden"
+                            name="applicationId"
+                            value={app.id}
+                          />
+                          <input
+                            type="hidden"
+                            name="tournamentId"
+                            value={tournament.id}
+                          />
+                          <input
+                            type="hidden"
+                            name="status"
+                            value="Підтверджено"
+                          />
+                          <button
+                            type="submit"
+                            className="rounded-lg border border-emerald-500/40 px-2.5 py-1 text-xs text-emerald-300 hover:bg-emerald-500/15 transition-colors"
+                          >
+                            Підтвердити
+                          </button>
+                        </form>
+                        <form action={updateApplicationAction}>
+                          <input
+                            type="hidden"
+                            name="applicationId"
+                            value={app.id}
+                          />
+                          <input
+                            type="hidden"
+                            name="tournamentId"
+                            value={tournament.id}
+                          />
+                          <input
+                            type="hidden"
+                            name="status"
+                            value="Відхилено"
+                          />
+                          <button
+                            type="submit"
+                            className="rounded-lg border border-rose-500/40 px-2.5 py-1 text-xs text-rose-300 hover:bg-rose-500/15 transition-colors"
+                          >
+                            Відхилити
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </div>
   );

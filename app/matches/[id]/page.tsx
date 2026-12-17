@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { getMatchById } from "../../data/mock";
+import { getMatch } from "@/lib/data/matches";
+import {
+  approveScoreAction,
+  submitReportAction,
+  submitScoreAction,
+} from "./actions";
 
 export default async function MatchDetailPage({
   params,
@@ -7,7 +12,28 @@ export default async function MatchDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const match = getMatchById(id);
+  const match = await getMatch(id);
+
+  if (!match) {
+    return (
+      <div className="mx-auto max-w-xl rounded-2xl border border-dashed border-slate-700 bg-slate-900/60 p-10 text-center space-y-4">
+        <h1 className="text-xl font-bold text-white">
+          Матч не знайдено або сітку турніру ще не сформовано
+        </h1>
+        <p className="text-sm text-slate-400">
+          Поверніться на головну сторінку та оберіть активний турнір.
+        </p>
+        <div className="pt-2">
+          <Link
+            href="/"
+            className="inline-flex rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition-colors"
+          >
+            ← На головну
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -86,59 +112,75 @@ export default async function MatchDetailPage({
           </h2>
           <p className="text-xs text-slate-400">
             Капітан надсилає попередній рахунок (без нічиєї); після цього
-            повторне введення блокується, а офіційний результат затверджує
-            організатор.
+            офіційний результат затверджує організатор.
           </p>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label
-                htmlFor="score-a"
-                className="block text-xs text-slate-300"
-              >
-                Рахунок {match.teamATag}
-              </label>
-              <input
-                id="score-a"
-                type="number"
-                defaultValue={match.scoreA}
-                readOnly
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-white"
-              />
-            </div>
-            <div className="space-y-1">
-              <label
-                htmlFor="score-b"
-                className="block text-xs text-slate-300"
-              >
-                Рахунок {match.teamBTag}
-              </label>
-              <input
-                id="score-b"
-                type="number"
-                defaultValue={match.scoreB}
-                readOnly
-                className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-white"
-              />
-            </div>
-          </div>
+          <form action={submitScoreAction} className="space-y-4">
+            <input type="hidden" name="matchId" value={match.id} />
+            <input
+              type="hidden"
+              name="tournamentId"
+              value={match.tournamentId}
+            />
+            <input type="hidden" name="submittedBy" value="VladoX (Капітан)" />
 
-          <div className="flex flex-wrap gap-2 pt-2">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <label
+                  htmlFor="score-a"
+                  className="block text-xs text-slate-300"
+                >
+                  Рахунок {match.teamATag}
+                </label>
+                <input
+                  id="score-a"
+                  name="scoreA"
+                  type="number"
+                  min={0}
+                  defaultValue={match.scoreA}
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-white"
+                />
+              </div>
+              <div className="space-y-1">
+                <label
+                  htmlFor="score-b"
+                  className="block text-xs text-slate-300"
+                >
+                  Рахунок {match.teamBTag}
+                </label>
+                <input
+                  id="score-b"
+                  name="scoreB"
+                  type="number"
+                  min={0}
+                  defaultValue={match.scoreB}
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-sm text-white"
+                />
+              </div>
+            </div>
+
             <button
-              type="button"
-              disabled
-              className="rounded-xl bg-sky-500/30 px-4 py-2 text-xs font-semibold text-sky-200 cursor-not-allowed"
+              type="submit"
+              className="rounded-xl bg-sky-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400 transition-colors"
             >
               Надіслати рахунок (Капітан)
             </button>
+          </form>
+
+          <form action={approveScoreAction} className="pt-2 border-t border-slate-800">
+            <input type="hidden" name="matchId" value={match.id} />
+            <input
+              type="hidden"
+              name="tournamentId"
+              value={match.tournamentId}
+            />
             <button
-              type="button"
-              disabled
-              className="rounded-xl bg-emerald-500/30 px-4 py-2 text-xs font-semibold text-emerald-200 cursor-not-allowed"
+              type="submit"
+              className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 transition-colors"
             >
               Затвердити результат (Організатор)
             </button>
-          </div>
+          </form>
         </section>
 
         <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-4">
@@ -157,10 +199,23 @@ export default async function MatchDetailPage({
             .
           </p>
 
-          <div className="space-y-3">
+          <form action={submitReportAction} className="space-y-3">
+            <input type="hidden" name="matchId" value={match.id} />
+            <input
+              type="hidden"
+              name="tournamentId"
+              value={match.tournamentId}
+            />
+            <input
+              type="hidden"
+              name="matchTitle"
+              value={`${match.teamA} vs ${match.teamB} (${match.round})`}
+            />
+            <input type="hidden" name="author" value="VladoX (Капітан CW1P)" />
+
             <select
+              name="reason"
               defaultValue="Спірний рахунок"
-              disabled
               className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200"
             >
               <option>Спірний рахунок</option>
@@ -169,20 +224,20 @@ export default async function MatchDetailPage({
             </select>
 
             <textarea
+              name="description"
               rows={3}
-              readOnly
-              defaultValue="Приклад опису скарги для демонстрації каркасу інтерфейсу."
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-300"
+              required
+              placeholder="Опишіть порушення або причину оскарження рахунку..."
+              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200"
             />
-          </div>
 
-          <button
-            type="button"
-            disabled
-            className="rounded-xl bg-rose-500/30 px-4 py-2 text-xs font-semibold text-rose-200 cursor-not-allowed"
-          >
-            Надіслати скаргу (каркас)
-          </button>
+            <button
+              type="submit"
+              className="rounded-xl bg-rose-500 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-400 transition-colors"
+            >
+              Надіслати скаргу
+            </button>
+          </form>
         </section>
       </div>
     </div>
