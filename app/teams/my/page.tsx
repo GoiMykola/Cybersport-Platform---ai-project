@@ -1,28 +1,44 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/action-form";
+import { gameAccent } from "@/components/ui/badges";
+import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  CrownIcon,
+  LockIcon,
+  PlusIcon,
+  TrashIcon,
+  UsersIcon,
+} from "@/components/ui/icons";
 import { getMyTeam } from "@/lib/data/teams";
 import { getTournament } from "@/lib/data/tournaments";
 import { addMemberAction, removeMemberAction } from "./actions";
+
+const ROSTER_SLOTS = [0, 1, 2, 3, 4] as const;
 
 export default async function MyTeamPage() {
   const team = await getMyTeam();
 
   if (!team) {
     return (
-      <div className="mx-auto max-w-xl rounded-2xl border border-dashed border-slate-700 bg-slate-900/60 p-10 text-center space-y-4">
-        <h1 className="text-xl font-bold text-white">
+      <div className="arena-card mx-auto max-w-xl rounded-3xl border-dashed border-white/15 p-10 text-center space-y-4">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-400">
+          <UsersIcon className="h-7 w-7" />
+        </div>
+        <h1 className="font-display text-xl font-bold text-white">
           Ви ще не створили команду
         </h1>
-        <p className="text-sm text-slate-400">
-          Ви ще не створили команду. Створіть команду або попросіть капітана
-          додати вас за нікнеймом.
+        <p className="text-sm text-zinc-400">
+          Створіть власну студентську команду або попросіть капітана додати вас
+          до ростера за нікнеймом.
         </p>
         <div className="pt-2">
           <Link
             href="/"
-            className="inline-flex rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition-colors"
+            className="btn-crimson inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold"
           >
-            ← На головну
+            <ArrowLeftIcon className="h-4 w-4" />
+            <span>На головну</span>
           </Link>
         </div>
       </div>
@@ -33,172 +49,246 @@ export default async function MyTeamPage() {
     ? await getTournament(team.activeTournamentId)
     : null;
   const isLocked = activeTournament?.status === "Триває";
+  const accent = gameAccent(team.game);
+  const rosterFull = team.members.length >= 5;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-mono uppercase tracking-wider text-emerald-400">
-            Ф2, Ф3 · Керування командою
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-sky-400">
+            Ф2 · Ф3 · Штаб команди
           </p>
-          <h1 className="text-2xl font-bold text-white">Моя команда</h1>
+          <h1 className="mt-1 font-display text-3xl font-bold text-white">
+            Моя команда
+          </h1>
         </div>
-        <div className="flex gap-2">
+
+        <div className="flex flex-wrap gap-2">
           <Link
             href="/"
-            className="rounded-xl border border-slate-700 px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+            className="btn-secondary inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
           >
-            ← На головну
+            <ArrowLeftIcon className="h-3.5 w-3.5" />
+            <span>На головну</span>
           </Link>
-          {activeTournament && (
+          {activeTournament ? (
             <Link
               href={`/tournaments/${activeTournament.id}`}
-              className="rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 transition-colors"
+              className="btn-crimson inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
             >
-              Перейти до активного турніру →
+              <span>Активний турнір</span>
+              <ArrowRightIcon className="h-3.5 w-3.5" />
             </Link>
-          )}
+          ) : null}
         </div>
       </div>
 
-      {isLocked && activeTournament && (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
-          Склад заблоковано під час активного турніру «{activeTournament.name}»
-          (статус: {activeTournament.status}).
+      {isLocked && activeTournament ? (
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-500/35 bg-amber-500/10 px-5 py-4 text-sm text-amber-200">
+          <LockIcon className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
+          <p>
+            <strong>Склад заблоковано</strong> під час активного турніру «
+            {activeTournament.name}» (статус: {activeTournament.status}).
+          </p>
         </div>
-      )}
+      ) : null}
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="rounded-md bg-indigo-500/15 border border-indigo-500/30 px-2.5 py-1 text-xs font-mono text-indigo-300">
-              {team.game}
-            </span>
-            <span className="font-mono text-xs text-slate-400">
-              Тег: [{team.tag}]
-            </span>
+        {/* Team Identity + Add Player */}
+        <section className="arena-card relative overflow-hidden rounded-3xl p-6 space-y-5">
+          <div
+            aria-hidden="true"
+            className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${accent.strip}`}
+          />
+
+          <div className="flex items-center gap-4">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-gradient-to-br from-[#ff3b5c]/25 to-amber-500/20 font-mono text-lg font-extrabold tracking-tight text-white">
+              {team.tag}
+            </div>
+            <div className="min-w-0">
+              <span
+                className={`inline-flex rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold ${accent.badge}`}
+              >
+                {team.game}
+              </span>
+              <h2 className="mt-1 truncate font-display text-xl font-bold text-white">
+                {team.name}
+              </h2>
+            </div>
           </div>
-          <h2 className="text-xl font-bold text-white">{team.name}</h2>
-          <p className="text-xs text-slate-400">
-            Гравців у складі: {team.members.length} / 5
-          </p>
+
+          {/* 5-segment roster meter */}
+          <div className="space-y-2 rounded-2xl border border-white/8 bg-[#0d0e15] p-4">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-zinc-400">Заповнення ростера</span>
+              <span className="font-mono font-bold tabular-nums text-white">
+                {team.members.length} / 5
+              </span>
+            </div>
+            <div className="grid grid-cols-5 gap-1.5">
+              {ROSTER_SLOTS.map((slot) => (
+                <span
+                  key={slot}
+                  className={`h-2 rounded-full ${
+                    slot < team.members.length
+                      ? "bg-gradient-to-r from-[#ff3b5c] to-amber-400"
+                      : "bg-white/10"
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
 
           <ActionForm
             action={addMemberAction}
-            className="space-y-2.5 pt-3 border-t border-slate-800"
+            className="space-y-3 border-t border-white/10 pt-4"
           >
             <label
               htmlFor="add-player"
-              className="block text-xs font-medium text-slate-300"
+              className="block text-xs font-semibold uppercase tracking-wider text-zinc-300"
             >
-              Додати гравця за нікнеймом
+              Додати гравця у склад
             </label>
             <input
               id="add-player"
               name="nickname"
               type="text"
               required
-              disabled={team.members.length >= 5}
-              placeholder="Нікнейм гравця"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200 disabled:opacity-50"
+              disabled={rosterFull || isLocked}
+              placeholder="Ігровий нікнейм"
+              className="arena-input min-h-[42px] w-full rounded-xl px-3.5 py-2 text-sm disabled:opacity-50"
             />
             <input
               name="fullName"
               type="text"
-              disabled={team.members.length >= 5}
+              disabled={rosterFull || isLocked}
               placeholder="Ім'я та прізвище"
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-200 disabled:opacity-50"
+              className="arena-input min-h-[42px] w-full rounded-xl px-3.5 py-2 text-sm disabled:opacity-50"
             />
             <button
               type="submit"
-              disabled={team.members.length >= 5}
-              className="rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 transition-colors"
+              disabled={rosterFull || isLocked}
+              className="btn-crimson inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold disabled:opacity-45 disabled:cursor-not-allowed"
             >
-              {team.members.length >= 5
-                ? "Максимум 5 гравців у складі"
-                : "Додати гравця"}
+              <PlusIcon className="h-4 w-4" />
+              <span>
+                {rosterFull ? "Максимум 5 гравців у складі" : "Додати гравця"}
+              </span>
             </button>
           </ActionForm>
         </section>
 
-        <section className="lg:col-span-2 rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-4">
-          <h2 className="text-lg font-semibold text-white">
-            Склад команди (Ф2)
-          </h2>
-          <div className="divide-y divide-slate-800">
-            {team.members.map((member) => (
-              <div
-                key={member.nickname}
-                className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
-              >
-                <div>
-                  <span className="font-mono font-semibold text-emerald-300">
-                    {member.nickname}
-                  </span>{" "}
-                  <span className="text-slate-300">· {member.fullName}</span>
-                  <span className="ml-2 text-xs text-slate-500">
-                    ({member.group})
-                  </span>
+        {/* Roster List */}
+        <section className="arena-card lg:col-span-2 rounded-3xl p-6 space-y-5">
+          <div className="flex items-center justify-between">
+            <h2 className="font-display text-lg font-bold text-white">
+              Основний склад команди (Ф2)
+            </h2>
+            <span className="font-mono text-xs text-zinc-400">
+              [{team.tag}]
+            </span>
+          </div>
+
+          <div className="space-y-2.5">
+            {team.members.map((member) => {
+              const isCaptain = member.role === "Капітан";
+              const initial = member.nickname.slice(0, 2).toUpperCase();
+
+              return (
+                <div
+                  key={member.nickname}
+                  className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 ${
+                    isCaptain
+                      ? "border-amber-500/35 bg-amber-500/10"
+                      : "border-white/8 bg-[#0d0e15]"
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-bold ${
+                        isCaptain
+                          ? "bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/40"
+                          : "bg-white/8 text-zinc-200"
+                      }`}
+                    >
+                      {initial}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="flex items-center gap-2 font-mono text-sm font-bold text-white">
+                        <span className="truncate">{member.nickname}</span>
+                        {isCaptain ? (
+                          <CrownIcon className="h-4 w-4 shrink-0 text-amber-400" />
+                        ) : null}
+                      </p>
+                      <p className="truncate text-xs text-zinc-400">
+                        {member.fullName} · {member.group}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                        isCaptain
+                          ? "border-amber-500/40 bg-amber-500/15 text-amber-200"
+                          : "border-white/10 bg-white/5 text-zinc-300"
+                      }`}
+                    >
+                      {member.role}
+                    </span>
+                    {!isCaptain && !isLocked ? (
+                      <ActionForm action={removeMemberAction}>
+                        <input
+                          type="hidden"
+                          name="nickname"
+                          value={member.nickname}
+                        />
+                        <button
+                          type="submit"
+                          aria-label={`Видалити ${member.nickname} зі складу`}
+                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rose-500/35 bg-rose-500/10 px-2.5 py-1 text-xs font-semibold text-rose-300 transition-colors hover:bg-rose-500/20"
+                        >
+                          <TrashIcon className="h-3.5 w-3.5" />
+                          <span>Видалити</span>
+                        </button>
+                      </ActionForm>
+                    ) : null}
+                  </div>
                 </div>
-                <div className="flex items-center gap-3">
-                  <span className="rounded-full border border-slate-700 bg-slate-800 px-2.5 py-0.5 text-xs text-slate-300">
-                    {member.role}
-                  </span>
-                  {member.role !== "Капітан" && (
-                    <ActionForm action={removeMemberAction}>
-                      <input
-                        type="hidden"
-                        name="nickname"
-                        value={member.nickname}
-                      />
-                      <button
-                        type="submit"
-                        className="text-xs text-rose-400 hover:text-rose-300 transition-colors"
-                      >
-                        Видалити зі складу
-                      </button>
-                    </ActionForm>
-                  )}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       </div>
 
-      {activeTournament && (
-        <section className="rounded-2xl border border-slate-800 bg-slate-900/80 p-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold text-white">
-              Подані заявки на турніри (Ф3)
-            </h2>
-            <Link
-              href="/tournaments/2"
-              className="text-xs font-medium text-emerald-400 hover:underline"
-            >
-              Переглянути відкритий турнір Valorant Open →
-            </Link>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-950 p-4 text-sm">
+      {activeTournament ? (
+        <section className="arena-card rounded-3xl p-6 space-y-4">
+          <h2 className="font-display text-lg font-bold text-white">
+            Активна участь у турнірі (Ф3)
+          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/8 bg-[#0d0e15] p-5">
             <div>
-              <p className="font-semibold text-white">
+              <p className="font-display text-base font-bold text-white">
                 {activeTournament.name}
               </p>
-              <p className="text-xs text-slate-400">
-                Команда: [{team.tag}] {team.name} · Статус заявки:{" "}
-                <span className="text-emerald-300">Підтверджено</span>
+              <p className="mt-1 text-xs text-zinc-400">
+                Команда:{" "}
+                <span className="font-mono text-zinc-200">[{team.tag}]</span>{" "}
+                {team.name} · Статус заявки:{" "}
+                <span className="font-semibold text-sky-300">Підтверджено</span>
               </p>
             </div>
             <Link
               href={`/tournaments/${activeTournament.id}`}
-              className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 transition-colors"
+              className="btn-secondary inline-flex min-h-[40px] items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold"
             >
-              Відкрити турнір →
+              <span>Відкрити турнір</span>
+              <ArrowRightIcon className="h-3.5 w-3.5" />
             </Link>
           </div>
         </section>
-      )}
+      ) : null}
     </div>
   );
 }

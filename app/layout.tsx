@@ -1,88 +1,57 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import Link from "next/link";
+import { JetBrains_Mono, Manrope, Rubik } from "next/font/google";
+import { NavBar } from "@/components/nav-bar";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const manrope = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin", "cyrillic"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const rubik = Rubik({
+  variable: "--font-rubik",
+  subsets: ["latin", "cyrillic"],
+  weight: ["500", "600", "700", "800"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin", "cyrillic"],
+  weight: ["500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "ArenaCollege — Турнірна платформа для кіберспорту",
+  title: "ArenaCollege — Кіберспортивна турнірна платформа",
   description:
-    "Проведення кіберспортивних турнірів між студентськими командами коледжу з оновленням сітки в реальному часі.",
+    "Проведення кіберспортивних турнірів між студентськими командами коледжу з оновленням сітки в реальному часі та ШІ-аналітикою.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="uk"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${manrope.variable} ${rubik.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-950 text-slate-100 font-sans">
-        <header className="sticky top-0 z-20 border-b border-slate-800 bg-slate-950/95 backdrop-blur">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-            <Link
-              href="/"
-              className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-white hover:text-emerald-400 transition-colors"
-            >
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-sm font-mono text-emerald-400">
-                AC
-              </span>
-              <span>ArenaCollege</span>
-            </Link>
+      <body className="min-h-full flex flex-col font-sans text-[#f4f4f7]">
+        <NavBar />
 
-            <nav
-              aria-label="Основна навігація"
-              className="flex flex-wrap items-center gap-2 text-sm font-medium"
-            >
-              <Link
-                href="/"
-                className="rounded-lg px-3 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
-              >
-                Головна
-              </Link>
-              <Link
-                href="/tournaments/new"
-                className="rounded-lg px-3 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
-              >
-                Створення турніру
-              </Link>
-              <Link
-                href="/teams/my"
-                className="rounded-lg px-3 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
-              >
-                Моя команда
-              </Link>
-              <Link
-                href="/moderation"
-                className="rounded-lg px-3 py-1.5 text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
-              >
-                Панель модерації
-              </Link>
-            </nav>
-          </div>
-        </header>
-
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
           {children}
         </main>
-        <footer className="p-4 text-center text-xs text-gray-500">Версія ПР 7 · 2026</footer>
 
-        <footer className="border-t border-slate-800 bg-slate-950 py-5 text-xs text-slate-400">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
-            <span>
-              ArenaCollege · Тема 01: Турнірна платформа для кіберспорту (Каркас MVP)
-            </span>
-            <span className="font-mono text-slate-500">
-              Статичні демонстраційні дані · Next.js App Router
-            </span>
+        <footer className="border-t border-white/10 bg-[#09090d]/90 py-6 text-xs text-zinc-400">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-block h-2 w-2 rounded-full bg-[#ff3b5c]" />
+              <span className="font-medium text-zinc-300">
+                ArenaCollege · Кіберспортивна арена коледжу
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-4 font-mono text-[11px] text-zinc-500">
+              <span>Next.js · Supabase Realtime · Gemini AI</span>
+              <span className="text-zinc-400">Версія ПР 7 · 2026</span>
+            </div>
           </div>
         </footer>
       </body>
