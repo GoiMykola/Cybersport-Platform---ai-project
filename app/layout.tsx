@@ -73,6 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
           {children}
         </main>
+        <footer className="p-4 text-center text-xs text-gray-500">Версія ПР 7 · 2026</footer>
 
         <footer className="border-t border-slate-800 bg-slate-950 py-5 text-xs text-slate-400">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
